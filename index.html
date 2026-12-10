@@ -420,6 +420,7 @@ window.CNW.units[0] = {
 <p class="ex"><b>Worked example 2 (store-and-forward).</b> A packet of L = 8,000 bits crosses 3 links, each R = 2 Mbps, no queuing or propagation. The packet is fully sent on each link: 3 × (8,000 / 2,000,000) = 3 × 4 ms = <b>12 ms</b>.</p>
 <h4>Throughput</h4>
 <p>End-to-end throughput is set by the <b>slowest link on the path</b> (the bottleneck). Path with links of 10 Mbps, 2 Mbps and 100 Mbps: throughput is at most <b>2 Mbps</b>.</p>
+<p>If a middle link of rate R is shared equally by n downloads, each download gets <b>R / n</b>. Throughput = the smallest of the server link, the client link and R / n. Example: server link 2 Mbps, client link 1 Mbps, and a 5 Mbps middle link shared by 10 downloads: 5 / 10 = 0.5 Mbps, so throughput is at most <b>0.5 Mbps</b>.</p>
 
 <h3>Protocols, protocol suites and standards organisations (college slides, Protocols and Models 3.1 to 3.4)</h3>
 <h4>The rules of communication (3.1)</h4>
@@ -518,7 +519,7 @@ window.CNW.units[0] = {
 <tr><td>2 Data link</td><td>Moves a frame over one link: MAC addresses, error detection, who may send</td></tr>
 <tr><td>1 Physical</td><td>Sends the raw bits as electrical, light or radio signals</td></tr>
 </table>
-<p><b>Which device works at which layer</b> (⚠ not in this unit's slides): a <b>router</b> reads IP (logical) addresses and chooses the path between networks, so it mainly works at <b>layer 3, the network layer</b>. A <b>switch</b> inside a LAN forwards frames using MAC addresses, so it mainly works at <b>layer 2, the data link layer</b>.</p>
+<p><b>Which device works at which layer</b> (⚠ not in this unit's slides): a <b>router</b> reads IP (logical) addresses and chooses the path between networks, so it mainly works at <b>layer 3, the network layer</b>. A <b>switch</b> inside a LAN forwards frames using MAC addresses, so it mainly works at <b>layer 2, the data link layer</b>. When it knows which port the destination MAC address is on, it sends the frame only out of that port. A <b>hub</b> (an old device) simply repeats the incoming signal out of all its other ports and reads no addresses, so it works at <b>layer 1, the physical layer</b>. (Source for hub and switch: Forouzan, Data Communications and Networking.)</p>
 <p><b>TCP/IP layers with example protocols:</b> Application (HTTP for web pages, DNS for turning names into addresses, SMTP for sending email; it covers the OSI application, presentation and session layers together), Transport (TCP, reliable delivery; UDP, fast delivery with no guarantee), Internet (IP, addressing and routing; ICMP, error and test messages), Network access (Ethernet, Wi-Fi).</p>
 <p class="tip">Many books show TCP/IP with 5 layers (splitting Network access into Data link and Physical). The college slides use 4. Say which one you use.</p>
 <p><b>Differences:</b> OSI is a reference model (7 layers, separate presentation and session layers); TCP/IP is the model the internet actually uses (protocol-based, 4 layers).</p>
@@ -590,8 +591,8 @@ window.CNW.units[0] = {
 <tr><td>Last link</td><td>Second router, exit interface</td><td>Web server NIC</td></tr>
 </table>
 <p><b>Key rule:</b> the packet is not changed, but the frame is changed at each hop. So the Layer 2 MAC addresses change from link to link, while the Layer 3 IP addresses stay the same. The IP addresses are global, and the final destination is still the web server.</p>
-<h4>Structure of the internet (⚠ not in the college slides)</h4>
-<p>The internet is a network of networks. <b>Access ISPs</b> connect homes and businesses. They buy service from <b>regional ISPs</b>, which connect to <b>Tier-1 (global) ISPs</b>. ISPs exchange traffic directly at <b>Internet Exchange Points (IXPs)</b>: physical sites where many ISPs and content networks <b>peer</b> (hand each other traffic directly, usually without either side paying the other). <b>Transit</b> is different: paying a bigger upstream ISP to carry your traffic. This cuts cost and delay. <b>Content providers</b> (search, video and cloud companies) run their own large private networks and connect close to users and at IXPs to bring content nearer.</p>
+<h4>Structure of the internet (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 1.3)</h4>
+<p>The internet is a network of networks. <b>Access ISPs</b> connect homes and businesses. They buy service from <b>regional ISPs</b>, which connect to <b>Tier-1 (global) ISPs</b>, the biggest top-level providers with worldwide coverage. ISPs exchange traffic directly at <b>Internet Exchange Points (IXPs)</b>: physical sites where many ISPs and content networks <b>peer</b> (hand each other traffic directly, usually without either side paying the other). <b>Transit</b> is different: paying a bigger upstream ISP to carry your traffic. This cuts cost and delay. <b>Content providers</b> (search, video and cloud companies) run their own large private networks and connect close to users and at IXPs to bring content nearer. They do this to bypass the big ISPs, which cuts what they pay and gives them more control.</p>
 
 <h3>1.3 History and trends</h3>
 <ul>
@@ -787,6 +788,19 @@ window.CNW.units[0] = {
     { id: "u1q134", q: "A packet travels from PC1 through two routers to a web server on another network. What is changed at each hop?", o: ["The frame, with new source and destination MAC addresses", "The packet's source and destination IP addresses", "Nothing at all", "The data inside the packet"], a: 0, why: "The packet is not changed. The frame is made again for each link, with new MAC addresses.", w: 3 },
     { id: "u1q135", q: "The Layer 3 (IP) addresses stay the same from link to link because", o: ["They are local to each link", "Routers copy the MAC addresses into them", "They are global and the final destination does not change", "The frame is never changed"], a: 2, why: "L3 addressing stays the same because the ultimate destination is still the web server. Only the L2 MAC addresses change from hop to hop.", w: 3 },
     { id: "u1q136", q: "On the first link from PC1 to a remote web server, the destination MAC address is that of the", o: ["Remote web server's NIC", "First router (default gateway)", "Second router on the path", "PC1's own network card"], a: 1, why: "The frame goes to the default gateway first. The web server's MAC is used only on the last link.", w: 2 },
+    { id: "u1q137", q: "Which description fits packet switching on the internet?", o: ["Connection-oriented, with one channel kept reserved", "Connectionless, with data sent as separate packets", "Connectionless, with one channel reserved per user", "Connection-oriented, with data never cut into pieces"], a: 1, why: "Packet switching cuts data into packets and sends them without first reserving a dedicated channel.", w: 3 },
+    { id: "u1q138", q: "In packet switching, why may the receiver have to put the data back in order?", o: ["The sender always sends the last packet first", "A reserved channel reverses the order of data", "Each router merges all packets into one block", "Packets can take different routes and arrive mixed up"], a: 3, why: "Each packet is forwarded on its own, so packets may travel different paths and arrive out of order.", w: 3 },
+    { id: "u1q139", q: "Which is the classic example of a circuit-switched network?", o: ["The traditional telephone network", "Web browsing over the public internet", "Voice calls sent as IP packets (VoIP)", "Email passed between internet mail servers"], a: 0, why: "A traditional telephone call gets a dedicated circuit that stays reserved until the call ends.", w: 2 },
+    { id: "u1q140", q: "Why does the data of a circuit-switched call arrive in the same order it was sent?", o: ["Every packet carries a longer destination address", "Routers sort the waiting packets inside their buffers", "All of it follows the same dedicated path", "The receiver asks for every piece a second time"], a: 2, why: "One dedicated path is used for the whole call, so later data does not overtake earlier data.", w: 2 },
+    { id: "u1q141", q: "After a circuit has been set up, how is its delay compared with packet switching?", o: ["Steady, because resources are reserved for the call", "Changing, because every packet waits in router queues", "Growing, because each new bit needs a new path", "Random, because the path is chosen again each second"], a: 0, why: "The reserved capacity means data does not wait behind other users, so delay stays steady.", w: 2 },
+    { id: "u1q142", q: "What is the bottleneck link on a path between two hosts?", o: ["The link with the longest cable on the path", "The link that limits the end-to-end throughput", "The first link that the sending host connects to", "The link with the highest transmission rate"], a: 1, why: "Data cannot flow faster end to end than the most limiting link allows. That link is the bottleneck.", w: 3 },
+    { id: "u1q143", q: "A download path has a 2 Mbps server link, a 1 Mbps client link and a 5 Mbps link in the middle that is shared equally by 10 downloads. What is the most throughput this download can get?", o: ["1 Mbps", "2 Mbps", "5 Mbps", "0.5 Mbps"], a: 3, why: "The core share is 5 / 10 = 0.5 Mbps. Throughput is the smallest of 2, 1 and 0.5, so 0.5 Mbps.", w: 3 },
+    { id: "u1q144", q: "A hub mainly works at which OSI layer?", o: ["Network (layer 3)", "Transport (layer 4)", "Physical (layer 1)", "Application (layer 7)"], a: 2, why: "A hub only repeats the incoming signal out of its other ports and reads no addresses (⚠ not in this unit's slides; source: Forouzan, Data Communications and Networking).", w: 2 },
+    { id: "u1q145", q: "A frame is sent to one device whose MAC address the switch already knows. How does a switch handle it differently from a hub?", o: ["The switch sends it only out of the needed port", "The switch repeats it out of every other port", "The switch changes it into an application message", "The switch uses TCP and UDP port numbers to choose the path"], a: 0, why: "A switch reads the MAC address and forwards to the matching port. A hub repeats everything everywhere (⚠ not in this unit's slides; source: Forouzan, Data Communications and Networking).", w: 2 },
+    { id: "u1q146", q: "In the structure of the internet, what is a tier-1 ISP?", o: ["A small provider that serves only one office building", "A company that only registers internet domain names", "A home router that shares one internet connection", "A very large provider with international coverage"], a: 3, why: "Tier-1 ISPs sit at the top of the hierarchy, cover many countries and connect to each other (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 1.3).", w: 2 },
+    { id: "u1q147", q: "Why do large content providers such as Google run their own private networks?", o: ["To stop their users from reaching other websites", "To bring content closer to users and bypass big ISPs", "To replace packet switching with telephone circuits", "To avoid needing any IP addresses for their servers"], a: 1, why: "Their own network carries content near to users, which cuts payments to upper ISPs and gives more control (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 1.3).", w: 2 },
+    { id: "u1q148", q: "What does it mean when two ISPs peer with each other?", o: ["One ISP buys all the equipment of the other", "Both ISPs give their users the same IP address", "They link directly and pass traffic, usually for free", "One ISP pays the other to carry its traffic everywhere"], a: 2, why: "Peering is a direct link where ISPs hand each other traffic, usually with neither side paying (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 1.3).", w: 2 },
+    { id: "u1q149", q: "Before common networking models, why was it hard to connect computers from different vendors?", o: ["Each vendor used its own proprietary rules", "All vendors were forced to use one shared standard", "Computers could not store any data in memory", "Every network cable could carry only web pages"], a: 0, why: "Vendor-specific (proprietary) rules did not work with each other. Shared models gave everyone common rules (source: NetworkChuck video; the slides cover proprietary suites such as AppleTalk and NetWare).", w: 2 },
   ],
   exam: [
     { id: "u1e01", type: "brief", q: "Define a computer network.", pts: ["A set of interconnected computing devices (hosts, routers, switches) linked by wired or wireless media (1)", "that share data and resources by following agreed rules (protocols) (1)"], real: "BS2082 model, Section A" },
@@ -929,7 +943,7 @@ window.CNW.units[1] = {
 <h4>Web caching and CDNs (⚠)</h4>
 <ul>
 <li><b>Web cache (proxy server):</b> keeps copies of recently requested objects and serves them to nearby clients on behalf of the <b>origin server</b> (the real server that owns the content). It cuts response time and traffic on the <b>access link</b> (the link between the local network and the internet). The cache checks with the origin using a <b>conditional GET</b> (If-Modified-Since); the server replies <b>304 Not Modified</b> if the copy is still current.</li>
-<li><b>CDN (content delivery network):</b> a company places copies of content on servers in many locations. A user is directed (usually through DNS) to a nearby copy, so pages and video load faster and the origin server is not overloaded.</li>
+<li><b>CDN (content delivery network):</b> a company places copies of content on servers in many locations. A user is directed (usually through DNS) to a nearby copy, so pages and video load faster and the origin server is not overloaded. A CDN can place servers in two ways: <b>enter deep</b> (many small clusters deep inside access networks, very close to users) or <b>bring home</b> (fewer, larger clusters at key places such as internet exchange points). One huge central server is far from many users and is a single point of failure. A video player first gets a <b>manifest file</b> that lists the available versions of the video and where to fetch them (source: Kurose and Ross, Computer Networking, section 2.6).</li>
 </ul>
 <h4>Cookies and web security (⚠)</h4>
 <p>HTTP is <b>stateless</b>: the server keeps no memory of past requests. <b>Cookies</b> add state. A <b>cookie</b> is a small piece of data (usually an ID number) that a website asks the browser to store and send back with every later request to that site. Four parts: (1) a <b>Set-Cookie</b> header in the server's response, (2) a <b>Cookie</b> header in the client's later requests, (3) a cookie file kept on the user's computer and managed by the browser, (4) a back-end database at the site. Uses: login sessions, shopping carts, preferences, recommendations. Privacy risk: tracking across sites. A <b>third-party cookie</b> is set by a different site (for example an advertiser whose content is on the page) than the one you are visiting; it lets that company follow you across many sites, so browsers let users limit or block third-party cookies (RFC 6265). Security risk: over plain HTTP a cookie can be read on the way, and anyone who copies a login cookie can act as that user (session hijacking), so use HTTPS. Other web-security points: avoid trusting form input, keep software updated.</p>
@@ -983,7 +997,7 @@ window.CNW.units[1] = {
 </table>
 <p>A DNS message has four sections (slides): <b>Question</b>, <b>Answer</b>, <b>Authority</b> (records pointing to an authority), <b>Additional</b>. The utility <b>nslookup</b> lets you query a DNS server by hand and troubleshoot name resolution.</p>
 <p><b>nslookup (slides):</b> an operating system utility that lets a user <b>manually query</b> the DNS servers set on the device, to resolve a host name. When you run it, it first shows the <b>default DNS server</b> set for your host. Then you type the name of a host or domain at the nslookup prompt. It is also used to <b>troubleshoot</b> name resolution problems and to check that the name servers are working.</p>
-<p><b>DNSSEC</b> (⚠): normal DNS answers can be forged (for example "cache poisoning", which sends users to a fake site). DNSSEC adds <b>digital signatures</b> to DNS records so a resolver can check that the record was signed by the owner of the zone and was not changed on the way (authenticity and integrity), even when the answer comes from a cache. A <b>digital signature</b> is made with the zone owner's secret (private) key, and anyone can check it with the matching public key; if the record was changed, the check fails (RFC 4033). It does <b>not</b> encrypt the queries.</p>
+<p><b>DNSSEC</b> (⚠): normal DNS answers can be forged (for example "cache poisoning", which sends users to a fake site). DNSSEC adds <b>digital signatures</b> to DNS records so a resolver can check that the record was signed by the owner of the zone and was not changed on the way (authenticity and integrity), even when the answer comes from a cache. A <b>digital signature</b> is made with the zone owner's secret (private) key, and anyone can check it with the matching public key; if the record was changed, the check fails (RFC 4033). It does <b>not</b> encrypt the queries. DNSSEC records: an <b>RRSIG</b> record holds the signature of a set of records; a <b>DNSKEY</b> record holds the zone public key; a <b>DS</b> record in the parent zone holds a hash of the child zone key, which links the chain of trust from the root down (RFC 4034).</p>
 <h4>DHCP (college slides)</h4>
 <p>DHCP gives hosts an IP address, subnet mask, default gateway and DNS server automatically, from a <b>pool</b> (the range of addresses the server may give out), for a <b>lease</b> (the address is only lent for a limited time; the client must renew it or give it back). DHCPv4 is DHCP for IPv4 addresses. Static addresses are used for routers, switches, servers and printers; DHCP for ordinary end devices. UDP ports: <b>server 67, client 68</b>. Four steps (DORA):</p>
 <ol>
@@ -1007,7 +1021,7 @@ window.CNW.units[1] = {
 <h4>Distributed hash table (DHT)</h4>
 <p>A DHT stores (key, value) pairs spread across many peers, with no central index. A <b>hash function</b> turns any data into a short fixed-size number, like a fingerprint: the same data always gives the same number, and with a good hash function a tiny change gives a completely different number. A key is hashed to an ID; each peer is responsible for the keys near its own ID, and a lookup is passed from peer to peer toward the peer holding the key (efficient designs find it in about log N hops, N = number of peers). Peers joining or leaving only move a few keys. Used for trackerless torrents and decentralised lookup.</p>
 <h4>Blockchain and decentralised networks</h4>
-<p>A <b>blockchain</b> is a shared ledger (record book) kept by many peers. Records are grouped into <b>blocks</b>; each block contains the <b>hash of the previous block</b>, so changing an old block breaks every later one. The peers agree on new blocks using a <b>consensus</b> method: in <b>proof of work</b> the peers compete to solve a hard computing puzzle and the winner adds the next block; in <b>proof of stake</b> the peer that adds the block is chosen at random, but a peer that has locked up more currency (a bigger stake) has a bigger chance to be chosen. Result: a record that is hard to alter and needs no central authority; used for cryptocurrencies and other shared records.</p>
+<p>A <b>blockchain</b> is a shared ledger (record book) kept by many peers. Records are grouped into <b>blocks</b>; each block contains the <b>hash of the previous block</b>, so changing an old block breaks every later one. The peers agree on new blocks using a <b>consensus</b> method: in <b>proof of work</b> the peers compete to solve a hard computing puzzle and the winner adds the next block; in <b>proof of stake</b> the peer that adds the block is chosen at random, but a peer that has locked up more currency (a bigger stake) has a bigger chance to be chosen. Result: a record that is hard to alter and needs no central authority; used for cryptocurrencies and other shared records. The first block of a chain is the <b>genesis block</b>; it has no earlier block to point back to. In proof of work, an attacker who controls more than half of the network computing power (a <b>51% attack</b>) can outpace the honest peers and force a false version. A <b>smart contract</b> is a program stored on the blockchain that runs by itself when its set conditions are met (⚠ sources: Antonopoulos, Mastering Bitcoin; Nakamoto 2008; Buterin, Ethereum White Paper).</p>
 
 <h3>Exam checklist, Unit 2</h3>
 <ul>
@@ -1084,6 +1098,18 @@ window.CNW.units[1] = {
     { id: "u2q61", q: "A client receives DHCPOFFER messages from two DHCP servers. What must it do?", o: ["Choose one offer and request it", "Accept both addresses at once", "Send a DHCPNAK to both servers", "Stop and use no IP address"], a: 0, why: "With more than one offer it must choose one; its DHCPREQUEST names the server and the lease it accepts.", w: 2 },
     { id: "u2q62", q: "Which setting does DHCPv6 NOT give to an IPv6 client?", o: ["An IPv6 address", "The DNS server address", "The default gateway address", "The domain name"], a: 2, why: "The college slides say DHCPv6 does not give a default gateway; the host gets it only from the router.", w: 3 },
     { id: "u2q63", q: "Which set of DHCPv6 messages is listed in the college slides?", o: ["DISCOVER, OFFER, REQUEST, ACK", "GET, POST, PUT, DELETE", "SYN, SYN-ACK, ACK, FIN", "SOLICIT, ADVERTISE, INFORMATION REQUEST, REPLY"], a: 3, why: "These are the slides' four. Most textbooks give the address steps as SOLICIT, ADVERTISE, REQUEST, REPLY; ask your teacher.", w: 2 },
+    { id: "u2q64", q: "What does the enter deep strategy of a CDN mean?", o: ["Storing all videos in one very large data centre", "Putting server clusters deep inside access networks", "Letting every viewer keep the only copy of a video", "Hiding the video files under many folder levels"], a: 1, why: "Enter deep puts servers deep inside many access networks, very close to users (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 2.6, video streaming and CDNs).", w: 2 },
+    { id: "u2q65", q: "In CDN video streaming, what does the manifest file mainly tell the player?", o: ["The password for the viewer's email account", "The MAC addresses of all routers on the path", "The names of other people watching the video", "Where to get the available versions of the video"], a: 3, why: "The manifest lists the available versions of the video and the addresses to fetch them from (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 2.6, DASH manifest file).", w: 2 },
+    { id: "u2q66", q: "Why is one huge central server a poor way to stream video to millions of users worldwide?", o: ["It can only send text and cannot send video files", "It makes the Domain Name System stop working", "It is a single point of failure and far from many users", "It forces every user to use the same screen size"], a: 2, why: "If it fails everything stops, and long, crowded paths to far users slow the video (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 2.6, CDNs).", w: 2 },
+    { id: "u2q67", q: "Which DNSSEC record holds the digital signature for a set of DNS records?", o: ["RRSIG", "DNSKEY", "DS", "MX"], a: 0, why: "The RRSIG (resource record signature) record carries the signature of a record set (⚠ not in the college slides; source: RFC 4034, section 3, RRSIG).", w: 2 },
+    { id: "u2q68", q: "What does the DNSKEY record of a signed zone hold?", o: ["The secret private key of the zone owner", "A public key for checking the signatures", "The IPv6 address of the zone's web server", "A list of users allowed to query the zone"], a: 1, why: "DNSKEY publishes the public key. The matching private key stays secret and is used for signing (⚠ not in the college slides; source: RFC 4034, section 2, DNSKEY).", w: 2 },
+    { id: "u2q69", q: "How does the DS record help build the DNSSEC chain of trust?", o: ["It encrypts every query sent to the root servers", "It stores mail for a child zone that is offline", "It changes domain names into physical MAC addresses", "It lets the parent zone vouch for the child zone's key"], a: 3, why: "The DS record in the parent zone holds a hash of a child zone key, linking trust from parent to child (⚠ not in the college slides; source: RFC 4034, section 5, DS, and RFC 4033).", w: 2 },
+    { id: "u2q70", q: "What is a main weakness of one central index that records which peer holds each file?", o: ["It makes every file on the peers much larger", "It stops peers from uploading to one another", "If it fails, peers can no longer look files up", "It requires each peer to store every single file"], a: 2, why: "A central index is a single point of failure. A DHT spreads the index over many peers (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, 6th edition, section 2.6, peer-to-peer and DHT).", w: 2 },
+    { id: "u2q71", q: "In a simple ring-shaped DHT, how does a lookup reach the peer that holds a key?", o: ["It is passed from peer to peer towards that key's ID", "It is sent to one central server that stores all files", "It is answered by the DNS root server of the internet", "It is copied to every web cache in each access network"], a: 0, why: "Each peer forwards the request to a neighbour nearer the key's ID until the responsible peer is reached (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, 6th edition, section 2.6, peer-to-peer and DHT).", w: 2 },
+    { id: "u2q72", q: "What happens to the stored data when a new peer joins a DHT?", o: ["All of the data is erased and then uploaded again", "The new peer takes over some keys near its own ID", "Every old peer hands all of its keys to the new peer", "A central server takes charge of every stored key"], a: 1, why: "Only the keys that now fall in the new peer's part of the ID space move to it (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, 6th edition, section 2.6, peer-to-peer and DHT).", w: 2 },
+    { id: "u2q73", q: "What is the very first block of a blockchain called?", o: ["The root server block", "The tracker block", "The genesis block", "The cookie block"], a: 2, why: "The first block is the genesis block. It has no earlier block to point back to (⚠ not in the college slides; source: Antonopoulos, Mastering Bitcoin, the chapter on the blockchain).", w: 2 },
+    { id: "u2q74", q: "To force a false version of a proof-of-work blockchain on the network, an attacker mainly needs", o: ["More than half of the network's computing power", "The email password of any one user of the chain", "A faster home router than the other users have", "One copy of the genesis block saved on a disk"], a: 0, why: "This is the 51% attack (some videos say 50% attack): with more than half of the computing power the attacker can outpace the honest peers (⚠ not in the college slides; source: Nakamoto, Bitcoin: A Peer-to-Peer Electronic Cash System, 2008).", w: 2 },
+    { id: "u2q75", q: "What is a smart contract on a blockchain?", o: ["A paper agreement that a lawyer scans into one block", "A program stored on the chain that runs when conditions are met", "A password shared between the first two miners of a chain", "A monthly fee paid to the one server that owns the chain"], a: 1, why: "A smart contract is code kept on the blockchain that acts automatically when its set conditions are met (⚠ not in the college slides; source: Buterin, Ethereum White Paper, 2014).", w: 2 },
   ],
   exam: [
     { id: "u2e01", type: "brief", q: "What is a socket in process communication?", pts: ["The interface between an application process and the transport layer, through which it sends and receives messages (1)", "Identified by an IP address and a port number (1)"], real: "BS2082 model, Section A" },
@@ -1266,9 +1292,9 @@ Checksum = complement = <b>1011010100111101</b>.</p>
 
 <h3>3.3 Performance considerations (⚠)</h3>
 <h4>TCP fairness</h4>
-<p>If K TCP connections share a bottleneck link of rate R, each should get about <b>R / K</b>. AIMD pushes competing connections with similar RTTs toward an equal share: the one with more bandwidth loses more when halving, so the shares converge. <b>Limits:</b> UDP applications are not rate-controlled, so they can take more; an application that opens many parallel TCP connections gets more than one that opens one; connections with a shorter RTT grow faster.</p>
+<p>If K TCP connections share a bottleneck link of rate R, each should get about <b>R / K</b>. AIMD pushes competing connections with similar RTTs toward an equal share: the one with more bandwidth loses more when halving, so the shares converge. <b>Limits:</b> UDP applications are not rate-controlled, so they can take more; an application that opens many parallel TCP connections gets more than one that opens one; connections with a shorter RTT grow faster. Nothing in the internet forces an application to share fairly.</p>
 <h4>Bufferbloat</h4>
-<p>Routers and modems with <b>very large buffers</b> keep queuing packets instead of dropping them. TCP only slows when it sees loss, so queues grow long. The link is full but each packet waits a long time: <b>high latency and jitter</b> (calls lag, games stutter) during big downloads. <b>Jitter</b> = variation in delay: packets arrive at uneven times. Remedies: buffers big enough for short bursts but not so big that queues grow very long, <b>active queue management</b> (the router drops packets early when they wait in the queue too long; e.g. CoDel), delay-based congestion control such as BBR.</p>
+<p>Routers and modems with <b>very large buffers</b> keep queuing packets instead of dropping them. TCP only slows when it sees loss, so queues grow long. The link is full but each packet waits a long time: <b>high latency and jitter</b> (calls lag, games stutter) during big downloads. <b>Jitter</b> = variation in delay: packets arrive at uneven times. Remedies: buffers big enough for short bursts but not so big that queues grow very long, <b>active queue management</b> (the router drops packets early when they wait in the queue too long; e.g. CoDel), delay-based congestion control such as BBR. Smart queue management (SQM) on a home router keeps queues short. One SQM method is <b>fq_codel</b>: flow queueing (each flow gets its own queue) plus CoDel (it drops packets that wait too long), so the small packets of a game do not wait behind a big download (RFC 8290).</p>
 <h4>QUIC</h4>
 <p><b>QUIC</b> is a transport protocol built on <b>UDP</b> (standardised by the IETF, used by HTTP/3). UDP itself is not reliable, so QUIC adds its own <b>reliability</b>: acknowledgments and retransmission of lost data (RFC 9000, RFC 9002). <b>TLS</b> (Transport Layer Security) is the encryption layer that HTTPS uses on top of TCP; TCP + TLS needs two handshakes. <b>Head-of-line blocking</b>: in TCP all data is one ordered byte stream, so one lost packet holds up all the data behind it, even data for other files. Compared with TCP + TLS, QUIC: combines the transport and encryption handshakes, so a connection starts in <b>1 RTT</b> (even <b>0 RTT</b> when resuming: a client reconnecting to a server it used before can send data in its very first message); <b>always encrypts</b>; carries many <b>independent streams</b>, so one lost packet stalls only its own stream (no head-of-line blocking across streams); has a <b>connection ID</b> that lets a connection survive a change of IP address (Wi-Fi to mobile data); this is called <b>connection migration</b>; runs in <b>user space</b> (inside the application, not in the operating system kernel), so it can be updated without changing the operating system.</p>
 <table>
@@ -1432,6 +1458,17 @@ Checksum = complement = <b>1011010100111101</b>.</p>
     { id: "u3q65", q: "Which is a UDP feature (college slides)?", o: ["Lost segments are resent", "A session is set up before data is sent", "The sender is told when the receiver is short of resources", "Data is rebuilt in the order it is received"], a: 3, why: "UDP has no sequence numbers, so it passes data up in the order it arrives. It does not resend, set up sessions or do flow control.", w: 3 },
     { id: "u3q66", q: "An application needs all its data to arrive and be processed in the right order. Which transport protocol should it use?", o: ["UDP", "TCP", "ICMP", "ARP"], a: 1, why: "TCP gives reliable, same-order delivery. UDP is for small request-and-reply or live data where speed matters more.", w: 2 },
     { id: "u3q67", q: "The UDP header is 8 bytes. How many bits is that?", o: ["64", "32", "160", "8"], a: 0, why: "8 bytes × 8 bits = 64 bits: four 16-bit fields (4 × 16 = 64).", w: 2 },
+    { id: "u3q68", q: "Why can a UDP voice or video app be unfair to TCP flows on a shared link?", o: ["UDP uses a much larger header than TCP does", "UDP always reserves a circuit before sending", "UDP does not slow down when the link is congested", "UDP resends every lost packet many times over"], a: 2, why: "UDP has no congestion control, so it keeps sending at its own rate while TCP flows back off (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 3.7, fairness).", w: 3 },
+    { id: "u3q69", q: "On one bottleneck link, app A opens 1 TCP connection and app B opens 3. If each connection gets an equal share, what part does B get?", o: ["One half of the link rate", "Three quarters of the link rate", "One quarter of the link rate", "One third of the link rate"], a: 1, why: "There are 4 connections, each with 1/4 of the rate. B has 3 of them, so it gets 3/4 (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 3.7, fairness).", w: 3 },
+    { id: "u3q70", q: "Which statement about fairness between apps on the internet is correct?", o: ["Routers block every app that uses more than one connection", "UDP apps must by law send slower than all TCP apps", "Each user is given a reserved and equal circuit", "Nothing in the internet forces every app to share fairly"], a: 3, why: "TCP congestion control aims at fair sharing, but an app can use UDP or many parallel connections (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 3.7, fairness).", w: 2 },
+    { id: "u3q71", q: "A fast home line starts to lag in a video call during a big upload. How does bufferbloat explain this?", o: ["The call packets get a wrong port number", "The line speed drops to zero for each call", "Small call packets wait behind a long queue of data", "The checksum of every call packet starts to fail"], a: 2, why: "A very large buffer fills with bulk data, so small urgent packets wait a long time even on a fast line. (⚠ not in the college slides; source: Gettys and Nichols, Bufferbloat: Dark Buffers in the Internet, ACM Queue, 2011)", w: 3 },
+    { id: "u3q72", q: "In a grocery line picture of bufferbloat, one shopper with a single item waits behind full carts. What is that shopper like?", o: ["A small urgent packet stuck behind bulk traffic", "A large file download that fills the whole link", "A router that has no buffer memory at all", "A damaged packet that the receiver throws away"], a: 0, why: "A small packet, such as one from a game or a call, must wait for all the bulk data queued ahead of it. (⚠ not in the college slides; source: Gettys and Nichols, Bufferbloat: Dark Buffers in the Internet, ACM Queue, 2011)", w: 2 },
+    { id: "u3q74", q: "What does queue management on a home router, such as SQM, try to do against bufferbloat?", o: ["Make the buffer as large as the memory allows", "Turn off acknowledgments for large file transfers", "Block all downloads while a call is running", "Keep queues short so small packets are not stuck"], a: 3, why: "Smart queue management stops long queues from building up, so delay stays low while the link is busy. (⚠ not in the college slides; source: RFC 7567, IETF recommendations on active queue management)", w: 2 },
+    { id: "u3q75", q: "Why does the queue method fq_codel help a game that shares a line with a big download?", o: ["It doubles the speed that the internet provider gives", "It sends the game data twice so that none is lost", "It stops TCP from using the line until the game ends", "It queues flows separately and limits queueing delay"], a: 3, why: "fq_codel gives different flows their own queues and uses CoDel to keep waiting time low. (⚠ not in the college slides; source: RFC 8290, FQ-CoDel)", w: 2 },
+    { id: "u3q73", q: "What does the simplest protocol, rdt1.0, assume about the channel below it?", o: ["It loses most packets and reorders the rest", "It is perfectly reliable, with no errors or loss", "It flips bits but never loses any packet", "It delays every acknowledgment for a long time"], a: 1, why: "rdt1.0 assumes a perfect channel, so the sender just sends and the receiver just receives. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 3.4, principles of reliable data transfer)", w: 3 },
+    { id: "u3q76", q: "In rdt2.0, how does the receiver find out that a packet arrived with bit errors?", o: ["It checks the checksum of the packet", "It compares the two port numbers", "It waits for the sender to report it", "It counts the hops the packet made"], a: 0, why: "The checksum lets the receiver detect errors, and it then answers with ACK or NAK. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 3.4, principles of reliable data transfer)", w: 3 },
+    { id: "u3q77", q: "What serious flaw in rdt2.0 does rdt2.1 deal with?", o: ["The ACK or NAK itself may arrive damaged", "The sender has no way to create any packet", "The receiver cannot use a checksum at all", "The channel is too reliable to need feedback"], a: 0, why: "With a damaged reply the sender does not know what happened. rdt2.1 handles this using sequence numbers so duplicates are recognised. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 3.4, principles of reliable data transfer)", w: 3 },
+    { id: "u3q78", q: "UDP gives no reliable delivery. How can QUIC still deliver data reliably over it?", o: ["It asks each router on the path to resend lost data", "It adds its own acknowledgments and retransmissions", "It changes UDP into circuit switching for the session", "It sends data only when the network has no other users"], a: 1, why: "QUIC builds TCP-like features, such as acknowledgments, retransmission and congestion control, on top of UDP. (⚠ not in the college slides; source: RFC 9000 and RFC 9002, QUIC)", w: 3 },
   ],
   exam: [
     { id: "u3e01", type: "brief", q: "Define multiplexing and demultiplexing in the transport layer.", pts: ["Multiplexing: gathering data from several application sockets at the sender and adding port-number headers (1)", "Demultiplexing: using the port numbers to deliver arriving segments to the right socket (1)"], real: "BS2082 model, Section A; BS2082 model B, Section A" },
@@ -1826,7 +1863,7 @@ Rule (college slides): with VLSM, always <b>start with the largest subnet</b> an
 
 <h3>4.2 Routing algorithms</h3>
 <p>A <b>routing algorithm</b> finds the best (lowest-cost) path from the source to the destination. A routing protocol lets routers share the information the algorithm needs.</p>
-<p><b>Static routing</b> (college slides): manually configured, no overhead, good for small simple networks, but does not adapt. The slides add: it must be <b>adjusted by hand</b> by the administrator when the topology (the layout of the network) changes; it suits <b>small networks with no redundant (backup) paths</b>; and it is often used together with a dynamic routing protocol to set a <b>default route</b>. <b>Dynamic routing:</b> routers share information, find the best path and adapt to failures. The slides list what it does automatically: <b>discover remote networks</b>, <b>keep the information up to date</b>, <b>choose the best path</b> to the destination, and <b>find a new best path</b> when the topology changes. Dynamic routing can also share a static default route with the other routers. The best path has the lowest <b>metric</b>. If two routes have the same metric, the router can load-balance (equal-cost load balancing). If several protocols know a route, the one with the lowest <b>administrative distance</b> (AD, how much the router trusts the source) wins (e.g. static 1, eBGP 20, OSPF 110, RIP 120; eBGP = external BGP, between autonomous systems).</p>
+<p><b>Static routing</b> (college slides): manually configured, no overhead, good for small simple networks, but does not adapt. The slides add: it must be <b>adjusted by hand</b> by the administrator when the topology (the layout of the network) changes; it suits <b>small networks with no redundant (backup) paths</b>; and it is often used together with a dynamic routing protocol to set a <b>default route</b>. <b>Dynamic routing:</b> routers share information, find the best path and adapt to failures. The slides list what it does automatically: <b>discover remote networks</b>, <b>keep the information up to date</b>, <b>choose the best path</b> to the destination, and <b>find a new best path</b> when the topology changes. Dynamic routing can also share a static default route with the other routers. The best path has the lowest <b>metric</b>. If two routes have the same metric, the router can load-balance (equal-cost load balancing). If several protocols know a route, the one with the lowest <b>administrative distance</b> (AD, how much the router trusts the source) wins (e.g. static 1, eBGP 20, OSPF 110, RIP 120; eBGP = external BGP, between autonomous systems; <b>iBGP</b> (internal BGP) runs between routers of the same autonomous system and passes on the routes that eBGP learned from outside, RFC 4271).</p>
 <p>Full forms: <b>RIP</b> = Routing Information Protocol; <b>OSPF</b> = Open Shortest Path First; <b>BGP</b> = Border Gateway Protocol.</p>
 <table>
 <tr><th></th><th>Distance-vector</th><th>Link-state</th></tr>
@@ -1993,7 +2030,19 @@ Rule (college slides): with VLSM, always <b>start with the largest subnet</b> an
     { id: "u4q124", q: "An IPv6 multicast address can be used as", o: ["A destination address only", "A source address only", "Both source and destination", "A link-local address"], a: 0, why: "College slides: multicast addresses can only be destination addresses, not source addresses.", w: 2 },
     { id: "u4q125", q: "Why does a solicited-node multicast address help a device?", o: ["It gives the device a public address", "It replaces the default gateway", "Its NIC can filter frames by destination MAC", "It makes the packet routable globally"], a: 2, why: "It maps to a special Ethernet multicast MAC, so the network card can drop frames not meant for it without asking the IPv6 process.", w: 2 },
     { id: "u4q126", q: "The prefix 2001:db8:acad::/48 with a 16-bit subnet ID gives how many /64 subnets?", o: ["16", "256", "65,536", "65,535"], a: 2, why: "16 subnet ID bits: 2^16 = 65,536 subnets, from 0000 to ffff.", w: 3 },
-    { id: "u4q127", q: "When 2001:db8:acad::/48 is divided into /64 subnets, what changes from one subnet to the next?", o: ["The global routing prefix", "Only the subnet ID hextet", "The interface ID", "The first hextet 2001"], a: 1, why: "The global routing prefix stays the same; only the subnet ID goes up: 0000, 0001, 0002 and so on to ffff.", w: 3 }
+    { id: "u4q127", q: "When 2001:db8:acad::/48 is divided into /64 subnets, what changes from one subnet to the next?", o: ["The global routing prefix", "Only the subnet ID hextet", "The interface ID", "The first hextet 2001"], a: 1, why: "The global routing prefix stays the same; only the subnet ID goes up: 0000, 0001, 0002 and so on to ffff.", w: 3 },
+    { id: "u4q128", q: "When do packets queue at a router output port?", o: ["When they arrive from the switching fabric faster than the link can send", "When the outgoing link is idle and no packets are arriving at all", "When the router has just one input port with no traffic on it", "When every packet has already been delivered to its final host"], a: 0, why: "If packets reach the output port faster than the outgoing link rate, they must wait in its buffer (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 4.2, output port queueing and buffer management).", w: 3 },
+    { id: "u4q129", q: "An output buffer is full and the router uses the tail drop policy. What happens to a newly arriving packet?", o: ["It is sent back to the sender unchanged", "It replaces the whole routing table", "It is dropped", "It is sent first, ahead of all others"], a: 2, why: "Tail drop discards the arriving packet when there is no room left in the buffer (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 4.2, output port queueing and buffer management).", w: 2 },
+    { id: "u4q130", q: "With first come, first served (FCFS) scheduling at an output port, which packet is sent next?", o: ["The packet with the smallest size", "The packet that arrived last", "The packet from the highest port number", "The waiting packet that arrived first"], a: 3, why: "FCFS, also called FIFO, sends packets in the order they arrived in the queue (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 4.2, packet scheduling).", w: 2 },
+    { id: "u4q131", q: "In weighted fair queueing, what does a class with a larger weight get?", o: ["A longer IP address for its packets", "A larger share of the outgoing link rate", "A smaller share, so other classes go first", "The whole link forever, with others blocked"], a: 1, why: "Each class with waiting packets gets service in proportion to its weight, so a larger weight means a larger share (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 4.2, packet scheduling).", w: 2 },
+    { id: "u4q132", q: "In SDN, which protocol is a well-known way for the controller to talk with the switches?", o: ["OpenFlow", "SMTP", "ARP", "FTP"], a: 0, why: "OpenFlow carries messages between the SDN controller and the switches. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, sections 4.4 and 5.5 on SDN and OpenFlow)", w: 3 },
+    { id: "u4q133", q: "Why does SDN make traffic engineering easier than ordinary destination-based routing?", o: ["Every switch picks its own path without any rules", "The controller can set chosen paths for chosen flows", "Packets no longer need any addresses in their headers", "All links are forced to have exactly the same cost"], a: 1, why: "With a central view and flow tables, the operator can steer particular traffic along particular paths. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, sections 4.4 and 5.5 on SDN and OpenFlow)", w: 2 },
+    { id: "u4q134", q: "In OpenFlow, a switch gets a packet and its rule says the controller must decide. What can the switch do?", o: ["Run a new routing protocol with the sending host", "Change the IP address of the controller itself", "Send the packet up to the controller in a message", "Ask the DNS server to build a new flow table"], a: 2, why: "This switch-to-controller message is called packet-in. The controller can then reply with an action or a new rule. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, sections 4.4 and 5.5 on SDN and OpenFlow)", w: 2 },
+    { id: "u4q136", q: "A new host gets its address from a DHCP server. What is the usual order of the four messages?", o: ["Offer, discover, ACK, request", "Request, offer, discover, ACK", "Discover, offer, request, ACK", "Discover, request, offer, ACK"], a: 2, why: "The host discovers servers, a server offers an address, the host requests it and the server acknowledges (college slides, DHCP operation).", w: 3 },
+    { id: "u4q137", q: "A router connects three links. How many IP interfaces, each with its own address, does it normally have on them?", o: ["One for the whole router", "Two, for input and output", "None, as routers use no IP", "Three, one on each link"], a: 3, why: "An IP address belongs to an interface, the connection to a link, so a router on three links has an address on each.", w: 2 },
+    { id: "u4q139", q: "Inside one autonomous system, which form of BGP spreads routes learned from outside to the other routers?", o: ["eBGP", "iBGP", "RIP", "ARP"], a: 1, why: "eBGP runs between different autonomous systems, and iBGP carries that information among routers of the same system. (⚠ not in the college slides; source: RFC 4271, BGP-4, and Kurose and Ross, Computer Networking, section 5.4)", w: 2 },
+    { id: "u4q140", q: "Which BGP message is used to advertise a new path to a neighbour?", o: ["OPEN", "KEEPALIVE", "UPDATE", "NOTIFICATION"], a: 2, why: "UPDATE advertises new paths and withdraws old ones. (⚠ not in the college slides; source: RFC 4271, section 4 on BGP messages)", w: 2 },
+    { id: "u4q141", q: "In hot potato routing, a router with two exit gateways to a destination chooses the one that", o: ["Is cheapest to reach inside its own system", "Gives the fewest hops after leaving its system", "Has the highest IP address on its interface", "Was most recently switched on by the operator"], a: 0, why: "The router gets traffic out of its own autonomous system at the least internal cost, without regard to the cost outside. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 5.4, hot-potato routing)", w: 2 },
   ],
   exam: [
     { id: "u4e01", type: "brief", q: "What is the difference between forwarding and routing?", pts: ["Forwarding: moving a packet from an input port to the correct output port using the forwarding table (1)", "Routing: computing paths and building the tables using routing algorithms (1)"], real: "BS2082 model, Section A" },
@@ -2259,7 +2308,7 @@ Step 4: send D followed by R: <b>11010110111110</b>. The receiver divides it by 
 <p>STP would block parallel links between two switches. <b>EtherChannel</b> bundles several physical links (up to <b>eight</b>) into one logical <b>port channel</b>: more bandwidth without buying faster ports, load balancing across links, redundancy, and STP sees a single link so all links stay active. Negotiation: <b>PAgP</b> (Port Aggregation Protocol, Cisco) with modes <b>desirable</b> and <b>auto</b>; <b>LACP</b> (Link Aggregation Control Protocol, IEEE 802.3ad) with modes <b>active</b> and <b>passive</b>; or <b>on</b> (no negotiation). <b>Active</b> starts negotiation; <b>passive</b> only joins if it receives LACP packets. In PAgP, <b>desirable</b> starts negotiation and <b>auto</b> only answers. A bundle forms with active–active, active–passive, desirable–desirable, desirable–auto; <b>never passive–passive or auto–auto</b>. Member ports must have matching speed, duplex and VLAN settings.</p>
 
 <h3>Physical layer (college slides, Module 4)</h3>
-<p>The <b>physical layer</b> (layer 1) carries the <b>bits</b> across the network media. It takes a complete frame from the data link layer and <b>encodes</b> it as a series of signals sent on the local media. This is the <b>last step of encapsulation</b>. The next device receives the bits, rebuilds the frame and decides what to do with it. Before any communication, a physical connection (wired or wireless) is needed. A <b>NIC</b> connects a device to the network; a device may have one NIC or several (wired and/or wireless). Not all connections give the same performance.</p>
+<p>The <b>physical layer</b> (layer 1) carries the <b>bits</b> across the network media. It takes a complete frame from the data link layer and <b>encodes</b> it as a series of signals sent on the local media. This is the <b>last step of encapsulation</b>. The next device receives the bits, rebuilds the frame and decides what to do with it. Before any communication, a physical connection (wired or wireless) is needed. A <b>NIC</b> connects a device to the network; a device may have one NIC or several (wired and/or wireless). The link layer is mostly built into the NIC (network adapter) and its driver software (⚠ source: Kurose and Ross, Computer Networking, section 6.1.2). Not all connections give the same performance.</p>
 <p>Physical layer standards cover <b>three areas</b>:</p>
 <ul>
 <li><b>Physical components:</b> the hardware that carries the signals: NICs, interfaces and connectors, cable materials and cable designs.</li>
@@ -2318,7 +2367,7 @@ Step 4: send D followed by R: <b>11010110111110</b>. The receiver divides it by 
 <p>The servers sit in <b>racks</b>. Each rack has a <b>top-of-rack (TOR) switch</b> that links the servers in that rack to the network. In the classic (older) tree design, above the TOR switches are tier-2 and tier-1 switches, then access routers and a <b>border router</b> that connects the data center to the internet. A <b>load balancer</b> spreads the client requests that come from outside across the servers, choosing by their current load, and passes each answer back to the client.</p>
 <ul>
 <li><b>Spine-leaf architecture:</b> two switch layers. Every <b>leaf</b> switch connects to <b>every spine</b> switch; servers connect only to leaves. Any two servers on different leaves are the same number of hops apart (<b>leaf → spine → leaf</b>), so latency is <b>predictable</b>; traffic spreads over many equal-cost paths (ECMP, equal-cost multi-path); to grow, add leaves (ports) or spines (bandwidth). It replaced the older three-tier design (access, aggregation, core), which had bottlenecks and relied on STP.</li>
-<li><b>Network virtualization:</b> many <b>virtual networks</b> share the same physical network, kept isolated. An <b>overlay</b> is a virtual network built on top of the physical network by carrying its frames inside other packets (tunnelling). Overlay technologies such as <b>VXLAN</b> (Virtual Extensible LAN) carry layer-2 frames inside UDP/IP packets, with a 24-bit network identifier (about 16 million segments, against about 4,000 VLANs). Needed for virtual machines and multiple <b>tenants</b> (different customers sharing one cloud data center).</li>
+<li><b>Network virtualization:</b> many <b>virtual networks</b> share the same physical network, kept isolated. An <b>overlay</b> is a virtual network built on top of the physical network by carrying its frames inside other packets (tunnelling). Overlay technologies such as <b>VXLAN</b> (Virtual Extensible LAN) carry layer-2 frames inside UDP/IP packets, with a 24-bit network identifier (about 16 million segments, against about 4,000 VLANs). Needed for virtual machines and multiple <b>tenants</b> (different customers sharing one cloud data center). The 24-bit identifier is called the <b>VNI</b> (VXLAN Network Identifier); a <b>VTEP</b> (VXLAN tunnel end point) wraps frames into the tunnel and unwraps them (⚠ source: RFC 7348).</li>
 <li><b>Programmable data planes:</b> switches whose packet-processing behaviour is defined by software. <b>OpenFlow:</b> a central <b>SDN</b> (software-defined networking) controller installs <b>match-action</b> rules in the switches: if a packet's header fields match a rule, the switch does its action (forward, drop or change the packet). The <b>P4</b> language lets operators define how the switch parses and handles packets. Enables new protocols, telemetry (detailed traffic measurements) and automation without new hardware.</li>
 </ul>
 <table>
@@ -2445,6 +2494,29 @@ Step 4: send D followed by R: <b>11010110111110</b>. The receiver divides it by 
     { id: "u5q97", q: "Which media is completely immune to EMI and RFI?", o: ["UTP", "STP", "Coaxial", "Fibre-optic"], a: 3, why: "Fibre carries light, not electricity, so it is immune to EMI, RFI and electrical hazards.", w: 3 },
     { id: "u5q98", q: "Why does each user get less bandwidth when many users share one WLAN?", o: ["WLANs are half-duplex: only one device sends at a time", "Wireless devices have no MAC addresses", "Radio waves travel slower than electricity", "Access points use crossover cables"], a: 0, why: "Wireless is a shared medium; coverage, interference and security are its other limits.", w: 2 },
     { id: "u5q99", q: "Bluetooth, a wireless personal area network (WPAN) standard, is", o: ["IEEE 802.11", "IEEE 802.15", "IEEE 802.16", "IEEE 802.3"], a: 1, why: "802.11 is Wi-Fi, 802.16 is WiMAX and 802.3 is wired Ethernet.", w: 2 },
+    { id: "u5q100", q: "About how many separate virtual networks can VXLAN support?", o: ["About 4,000", "About 16 million", "About 65,000", "About 256"], a: 1, why: "VXLAN uses a 24-bit network identifier, which gives about 16 million networks. (⚠ not in the college slides; source: RFC 7348, VXLAN)", w: 3 },
+    { id: "u5q101", q: "In VXLAN, what is the VNI used for?", o: ["To encrypt the data inside each frame", "To choose the root bridge of a network", "To show which virtual network a frame is in", "To give each server its physical MAC address"], a: 2, why: "VNI means VXLAN Network Identifier: it is the number of the virtual network. (⚠ not in the college slides; source: RFC 7348, VXLAN)", w: 2 },
+    { id: "u5q102", q: "In VXLAN, what is the job of a VTEP?", o: ["It starts and ends the VXLAN tunnel", "It assigns IP addresses to new hosts", "It blocks redundant links to stop loops", "It translates domain names for servers"], a: 0, why: "VTEP means VXLAN Tunnel End Point: it wraps frames on entering the tunnel and unwraps them on leaving. (⚠ not in the college slides; source: RFC 7348, VXLAN)", w: 2 },
+    { id: "u5q103", q: "Which limits of ordinary VLANs does VXLAN help to overcome?", o: ["Slow copper cables and short cable length", "Missing MAC addresses and missing IP addresses", "Weak passwords and unencrypted wireless links", "A limit of about 4,000 networks, and layer 2 only"], a: 3, why: "VXLAN allows far more networks and tunnels layer-2 frames across an IP network, for example between two data centres. (⚠ not in the college slides; source: RFC 7348, VXLAN)", w: 3 },
+    { id: "u5q104", q: "How does a fixed-function switch chip differ from a programmable one?", o: ["It can be reprogrammed to support any new protocol", "Its packet processing is set by the chip maker", "It works only with wireless links and radio signals", "It has no ability to read any packet headers"], a: 1, why: "A fixed-function chip handles only what it was built for; a programmable chip lets the operator define the processing. (⚠ not in the college slides; source: Bosshart et al., P4: Programming Protocol-Independent Packet Processors, ACM SIGCOMM CCR, 2014)", w: 3 },
+    { id: "u5q105", q: "In a P4 program, what is the job of the parser?", o: ["To send the packet out of the correct physical port", "To compile the program before it is loaded", "To read the packet headers and pull out their fields", "To encrypt the payload before it leaves the switch"], a: 2, why: "The parser describes which headers to expect and extracts their fields for the tables to use. (⚠ not in the college slides; source: Bosshart et al., P4: Programming Protocol-Independent Packet Processors, ACM SIGCOMM CCR, 2014)", w: 2 },
+    { id: "u5q106", q: "In a programmable data plane, what does a match-action table do?", o: ["Matches packet fields and applies the chosen action", "Stores user passwords and checks them at login", "Measures the signal strength of each cable", "Lists domain names and their matching addresses"], a: 0, why: "If the header fields match a table entry, the switch performs that entry's action, such as forward or drop. (⚠ not in the college slides; source: Bosshart et al., P4: Programming Protocol-Independent Packet Processors, ACM SIGCOMM CCR, 2014)", w: 3 },
+    { id: "u5q107", q: "Which of these is a target on which a P4 program can run?", o: ["A web page style sheet", "A passive fibre cable", "An email address book", "The bmv2 software switch"], a: 3, why: "A target is the device or software that runs the compiled P4 program, such as the bmv2 software switch or a smart NIC. (⚠ not in the college slides; source: Bosshart et al., P4: Programming Protocol-Independent Packet Processors, ACM SIGCOMM CCR, 2014)", w: 2 },
+    { id: "u5q108", q: "What is the link-layer packet that carries a network-layer datagram called?", o: ["Segment", "Frame", "Message", "Bit stream"], a: 1, why: "The link layer wraps the datagram in a frame to send it across one link.", w: 3 },
+    { id: "u5q109", q: "In a host computer, where is the link layer mainly implemented?", o: ["In the web browser", "In the DNS server", "In the network interface card", "In the keyboard controller"], a: 2, why: "The network interface card, or adapter, does most link-layer work, together with its driver software (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 6.1.2).", w: 3 },
+    { id: "u5q110", q: "Which of these is a service of the link layer?", o: ["Framing a datagram to send it over one link", "Choosing the whole route across many networks", "Translating a domain name into an IP address", "Showing a web page to the person using it"], a: 0, why: "Link-layer services include framing, link access, error detection and sometimes reliable delivery.", w: 3 },
+    { id: "u5q111", q: "What is the main purpose of the preamble sent before an Ethernet frame?", o: ["To carry the IP address of the sender", "To store the data from the application", "To list the VLANs allowed on the link", "To synchronise the receiver with the sender"], a: 3, why: "The preamble is a pattern of alternating 1s and 0s that lets the receiver get its timing in step before the frame arrives.", w: 3 },
+    { id: "u5q112", q: "What does the type field of an Ethernet frame tell the receiver?", o: ["Which protocol the data in the frame belongs to", "Which switch port the frame must leave through", "How many routers the frame has passed so far", "Which user account sent the frame"], a: 0, why: "The type value names the higher-layer protocol, such as IP, so the receiver can hand the data to it.", w: 3 },
+    { id: "u5q113", q: "Why does an Ethernet frame end with a CRC value?", o: ["So the receiver can find the next router", "So the receiver can detect bit errors in the frame", "So the sender can encrypt the data field", "So the switch can learn the sender IP address"], a: 1, why: "The receiver repeats the CRC calculation; a mismatch shows that bits changed on the way.", w: 3 },
+    { id: "u5q114", q: "What is the main purpose of Spanning Tree Protocol (STP)?", o: ["To give IP addresses to hosts automatically", "To join several cables into one faster link", "To prevent loops by blocking redundant links", "To choose the best route between two ISPs"], a: 2, why: "STP keeps the backup links but blocks some ports, so broadcasts cannot circle forever (college slides, STP Concepts).", w: 3 },
+    { id: "u5q115", q: "Compared with the original STP (802.1D), what is the main advantage of RSTP (802.1w)?", o: ["It recovers much faster after a network change", "It removes the need for a root bridge", "It lets layer-2 loops stay open for more speed", "It works with routers instead of switches"], a: 0, why: "RSTP, the Rapid Spanning Tree Protocol, converges much faster than the original STP (college slides, STP Concepts).", w: 3 },
+    { id: "u5q116", q: "In STP, which port on a non-root switch is its root port?", o: ["The port connected to the largest number of end devices", "The port with the lowest path cost to the root bridge", "The port that STP keeps blocked in order to break a loop", "The port with the highest port number on that switch"], a: 1, why: "Each non-root switch picks one root port: its cheapest path towards the root bridge (college slides, STP Concepts).", w: 3 },
+    { id: "u5q117", q: "In a tiered data centre network, which device connects the data centre to the public Internet?", o: ["Top-of-rack switch", "Server network card", "Rack power unit", "Border router"], a: 3, why: "The border router sits at the top of the network and links the data centre to the Internet. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 6.6.1, data center architectures)", w: 2 },
+    { id: "u5q118", q: "Why does a data centre network provide several paths between its racks of servers?", o: ["To add capacity and keep working if one link fails", "To give every server a different domain name", "To remove the need for any switches at all", "To make each frame travel over every path twice"], a: 0, why: "Extra paths share the traffic and give an alternative when a link or switch breaks. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 6.6.1, data center architectures)", w: 2 },
+    { id: "u5q119", q: "In a tiered data centre network, what links the top-of-rack switches of different racks?", o: ["Keyboard and monitor cables", "Switches in the tiers above them", "Each server's own hard disk", "A single shared radio channel"], a: 1, why: "Top-of-rack switches connect upward to higher-tier switches, which carry traffic between racks. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 6.6.1, data center architectures)", w: 2 },
+    { id: "u5q120", q: "In a data centre, what is east-west traffic?", o: ["Traffic from users on the Internet to a server", "Traffic between a home router and its provider", "Traffic between servers inside the data centre", "Traffic sent only to satellites in orbit"], a: 2, why: "East-west means server-to-server traffic inside the data centre; north-south goes in and out of it. (⚠ not in the college slides; source: the video Spine and Leaf network architecture explained)", w: 3 },
+    { id: "u5q121", q: "In a spine-leaf network, what do you usually add to get more bandwidth between the leaf switches?", o: ["Another spine switch", "A third layer of hubs", "A longer cable to one server", "A second domain name"], a: 0, why: "Each new spine gives every leaf one more path, so total capacity between leaves grows. (⚠ not in the college slides; source: the video Spine and Leaf network architecture explained)", w: 3 },
+    { id: "u5q122", q: "Why is the older three-tier design less suited to modern data centres than spine-leaf?", o: ["It cannot connect any servers to a network outside their own rack", "Heavy server-to-server traffic meets bottlenecks and uneven paths", "It works only when every server connects through wireless access points", "It gives every pair of servers far too many paths of equal length"], a: 1, why: "In the three-tier tree, traffic between servers may climb to the core, causing bottlenecks and varying delay. (⚠ not in the college slides; source: the video Spine and Leaf network architecture explained)", w: 3 },
   ],
   exam: [
     { id: "u5e01", type: "brief", q: "State the full forms of CRC and ARP.", pts: ["CRC: Cyclic Redundancy Check (1)", "ARP: Address Resolution Protocol (1)"], real: "BS2082 model, Section A" },
@@ -2529,6 +2601,7 @@ window.CNW.units[5] = {
 <li><b>Variable and unpredictable quality:</b> conditions change as devices move.</li>
 <li><b>Half-duplex and broadcast nature:</b> everyone in range hears the transmission; a node cannot hear a collision while it sends (hence <b>CSMA/CA</b>, Carrier Sense Multiple Access with Collision Avoidance, explained under WLAN operation below).</li>
 <li><b>Hidden terminal problem:</b> A and C are both in range of B but cannot hear each other, so they may transmit to B at the same time and collide at B. <b>How RTS/CTS helps:</b> A sends a short <b>RTS</b> (request to send) to B; B answers with a <b>CTS</b> (clear to send) that both A and C hear. The CTS says how long the channel is reserved, so C stays silent until A finishes.</li>
+<li><b>Exposed terminal problem:</b> B is sending to A. C hears B and waits, although C wants to send to D, which B cannot reach, so the two sends would not collide. C waits for nothing (⚠ source: Tanenbaum and Wetherall, Computer Networks).</li>
 </ul>
 <svg viewBox="0 0 560 120" class="dg" role="img" aria-label="Hidden terminal problem">
 <ellipse cx="110" cy="66" rx="175" ry="44" class="box" stroke-dasharray="4 4"/><ellipse cx="450" cy="66" rx="175" ry="44" class="box" stroke-dasharray="4 4"/>
@@ -2612,7 +2685,7 @@ window.CNW.units[5] = {
 
 <h4>Cellular networks (⚠ beyond the slides; the slides name only cellular broadband, GSM and CDMA)</h4>
 <p><b>CDMA</b> (Code Division Multiple Access) is a radio method used by older 2G and 3G cellular networks. <b>LTE</b> (Long Term Evolution) is the 4G standard.</p>
-<p>A cellular network divides an area into <b>cells</b>, each served by a <b>base station</b>. Neighbouring cells use different frequencies. Signals get weaker with distance, so cells far apart do not disturb each other, and the same frequencies can be reused there (<b>frequency reuse</b>), which gives high capacity. (This is the classic planning; LTE and 5G mostly reuse the same frequencies in every cell.) Base stations connect to a <b>core network</b> that connects calls and the internet. The core network also checks that each phone belongs to a real subscriber: the phone's <b>SIM card</b> holds the subscriber identity and a secret key. The operator's core network keeps a copy of the same key and uses it to authenticate the phone and set up encryption (the key itself is never sent over the air).</p>
+<p>A cellular network divides an area into <b>cells</b>, each served by a <b>base station</b>. Neighbouring cells use different frequencies. Signals get weaker with distance, so cells far apart do not disturb each other, and the same frequencies can be reused there (<b>frequency reuse</b>), which gives high capacity. (This is the classic planning; LTE and 5G mostly reuse the same frequencies in every cell.) Base stations connect to a <b>core network</b> that connects calls and the internet. In 4G LTE the <b>gateway</b> in the core network is the exit point to the internet. The core network also checks that each phone belongs to a real subscriber: the phone's <b>SIM card</b> holds the subscriber identity and a secret key. The operator's core network keeps a copy of the same key and uses it to authenticate the phone and set up encryption (the key itself is never sent over the air).</p>
 <table>
 <tr><th></th><th>4G LTE</th><th>5G</th></tr>
 <tr><td>Design</td><td>All-IP network, OFDMA in the downlink</td><td>New radio (5G NR) and a cloud-style core</td></tr>
@@ -2626,7 +2699,7 @@ window.CNW.units[5] = {
 <h3>6.2 Mobility management (⚠)</h3>
 <p>Mobility means a device keeps its connection while it moves.</p>
 <h4>Handoff (handover)</h4>
-<p>A <b>handoff</b> is the process of switching a moving device's connection from one AP or base station to another without dropping the call or session. It is triggered when the signal from the current station gets weak and another is stronger. <b>Hard handoff:</b> break the old link before making the new one (a brief gap). <b>Soft handoff:</b> connect to the new station before leaving the old one (no gap; used in CDMA networks). In Wi-Fi, <b>roaming</b> between APs of one ESS (same SSID) is the equivalent. Handoff management has to choose when to switch, find a station with free capacity, and move the session state.</p>
+<p>A <b>handoff</b> is the process of switching a moving device's connection from one AP or base station to another without dropping the call or session. It is triggered when the signal from the current station gets weak and another is stronger. <b>Hard handoff:</b> break the old link before making the new one (a brief gap). <b>Soft handoff:</b> connect to the new station before leaving the old one (no gap; used in CDMA networks). In Wi-Fi, <b>roaming</b> between APs of one ESS (same SSID) is the equivalent. Handoff management has to choose when to switch, find a station with free capacity, and move the session state. A handoff can also happen when the cell is full or has strong interference. <b>Inter-cell handoff</b> moves the call to another cell (a different base station). <b>Intra-cell handoff</b> moves it to another channel of the same cell, for example because of interference (⚠ source: Easy Engineering Classes video, lecture 11).</p>
 <h4>Mobile IP</h4>
 <svg viewBox="0 0 560 150" class="dg" role="img" aria-label="Mobile IP operation">
 <rect x="10" y="10" width="170" height="60" rx="8" class="box"/><text x="95" y="34" class="t">Home network</text><text x="95" y="54" class="ts">home agent (HA)</text>
@@ -2636,7 +2709,7 @@ window.CNW.units[5] = {
 <line x1="280" y1="95" x2="140" y2="70" class="ln"/><text x="10" y="112" class="ts" style="text-anchor:start">1 packet to the home address</text>
 </svg>
 <ol class="small">
-<li>The correspondent sends a packet to the mobile node home address; it reaches the home network.</li>
+<li>The <b>correspondent node</b> is the other device that is communicating with the mobile node. It sends a packet to the mobile node home address; it reaches the home network.</li>
 <li>The home agent catches it and tunnels it to the care-of address in the foreign network.</li>
 <li>The mobile node receives it. Replies can go straight back to the correspondent.</li>
 </ol>
@@ -2676,6 +2749,7 @@ window.CNW.units[5] = {
 <tr><td><b>WPA2</b></td><td><b>AES</b> (Advanced Encryption Standard, a strong cipher) inside <b>CCMP</b> (the AES-based protocol WPA2 uses for encryption and integrity; full name Counter Mode with Cipher Block Chaining Message Authentication Code Protocol, which your slides word slightly differently; it lets the receiver detect if the encrypted and unencrypted bits were altered); strong, but WPA2-Personal can be attacked by capturing the handshake and guessing the password offline, so weak passwords are cracked</td></tr>
 <tr><td><b>WPA3</b></td><td>Latest; uses the latest security methods, does not allow outdated legacy protocols, and requires PMF; see below</td></tr>
 </table>
+<p>⚠ <b>WPA2/WPA mixed mode</b> is a router setting that accepts both WPA and WPA2 devices on one network. It helps old devices, but the weaker WPA stays allowed (source: PowerCert video).</p>
 <p><b>Personal mode:</b> a <b>pre-shared key (PSK)</b> for homes and small offices; no special authentication server is needed. <b>Enterprise mode:</b> each user authenticates with <b>802.1X / EAP</b> through a <b>RADIUS</b> server (UDP 1812 authentication, 1813 accounting).</p>
 <p>College slides: RADIUS is an <b>AAA</b> server (authentication, authorisation and accounting). To use it, the AP (or WLC) needs three things: the RADIUS server's <b>IP address</b>; the <b>UDP ports</b> (1812 and 1813, or the older 1645 and 1646); and a <b>shared key</b> that authenticates the AP to the RADIUS server. 802.1X gives central, server-based authentication of the end users.</p>
 <ul>
@@ -2696,7 +2770,7 @@ window.CNW.units[5] = {
 <li><b>Easy Connect</b> uses <b>DPP</b> (Device Provisioning Protocol): onboarding (joining) IoT devices that have no screen.</li>
 </ul>
 <h4>Rogue AP detection and wireless intrusion detection</h4>
-<p>⚠ A <b>WIDS / WIPS</b> (wireless intrusion detection / prevention system) listens to the radio spectrum, using APs or sensors. It detects <b>rogue APs</b> and <b>evil twins</b> (unknown APs, or known SSIDs from unknown MACs), <b>deauthentication floods</b>, jamming, and unusual clients; a WIPS can also block them. In the college slides: configure the WLC with <b>rogue AP policies</b>, use monitoring software that actively watches the radio spectrum for unauthorised APs, authenticate all devices, and monitor for abnormal devices and traffic. Other good practice: WPA3 or WPA2-Enterprise, strong passwords, firmware updates (these three are in the college slides); ⚠ turn off <b>WPS</b> (Wi-Fi Protected Setup: joining by push-button or PIN; the PIN method is easy to attack), separate guest network.</p>
+<p>⚠ A <b>WIDS / WIPS</b> (wireless intrusion detection / prevention system) listens to the radio spectrum, using APs or sensors. It detects <b>rogue APs</b> and <b>evil twins</b> (unknown APs, or known SSIDs from unknown MACs), <b>deauthentication floods</b>, jamming, and unusual clients; a WIPS can also block them. In the college slides: configure the WLC with <b>rogue AP policies</b>, use monitoring software that actively watches the radio spectrum for unauthorised APs, authenticate all devices, and monitor for abnormal devices and traffic. Other good practice: WPA3 or WPA2-Enterprise, strong passwords, firmware updates (these three are in the college slides); ⚠ turn off <b>WPS</b> (Wi-Fi Protected Setup: joining by push-button or PIN; the PIN method is easy to attack), separate guest network. Sensors at known places compare how strongly each one hears a rogue AP, and triangulation estimates where it is. A sensor that scans many channels in turn can miss short events on the channels it is not listening to at that moment. A silent listener that never transmits is very hard to detect, because there is no signal to pick up (source for these three points: SimplyExplained Wireless IDS video).</p>
 
 <h3>Exam checklist, Unit 6</h3>
 <ul>
@@ -2807,6 +2881,24 @@ window.CNW.units[5] = {
     { id: "u6q97", q: "The college slides call the planned coverage area of an AP the", o: ["BSS", "ESS", "SSID", "BSA"], a: 3, why: "BSA means basic service area. A BSS is the AP plus its clients.", w: 1 },
     { id: "u6q98", q: "Compared with an Ethernet frame, an 802.11 frame", o: ["Is similar but has more fields", "Has no addresses", "Is exactly the same", "Has fewer fields"], a: 0, why: "The 802.11 frame format is like Ethernet's but carries extra fields.", w: 1 },
     { id: "u6q99", q: "Which cellular standard do the college slides call internationally recognised?", o: ["CDMA", "WiMAX", "GSM", "Zigbee"], a: 2, why: "The slides say CDMA was used mainly in the USA.", w: 2 },
+    { id: "u6q100", q: "Which Wi-Fi security standard came first and is now considered broken?", o: ["WPA2", "WPA3", "WEP", "WPA"], a: 2, why: "WEP was the original Wi-Fi security standard; its weaknesses are so serious that it should never be used.", w: 3 },
+    { id: "u6q101", q: "Which encryption protocol did WPA introduce to improve on WEP?", o: ["TKIP", "SAE", "CCMP", "OWE"], a: 0, why: "WPA uses TKIP, the Temporal Key Integrity Protocol, which changes the key for each packet.", w: 3 },
+    { id: "u6q102", q: "Why would a router be set to WPA2/WPA mixed mode?", o: ["To let guests join without any password at all", "To let old WPA and new WPA2 devices connect", "To double the speed of every wireless client", "To hide the network name from nearby devices"], a: 1, why: "Mixed mode accepts both kinds of client on one network, which helps when some old devices cannot use WPA2. (⚠ not in the college slides; it is a router setting, explained in the PowerCert video, not in a textbook or standard)", w: 2 },
+    { id: "u6q103", q: "Which improvement does WPA3 bring compared with WPA2?", o: ["A much longer radio range for each access point", "A return to the older RC4 cipher for speed", "Removal of passwords from all home networks", "Stronger protection against password guessing"], a: 3, why: "WPA3 has a stronger authentication handshake, so an attacker finds it much harder to guess the password.", w: 3 },
+    { id: "u6q104", q: "How can a wireless intrusion detection system estimate where a rogue access point is?", o: ["By reading the street address stored in its SSID", "By asking the rogue access point for its password", "By comparing its signal as heard by several sensors", "By counting the letters in its network name"], a: 2, why: "Sensors at known places compare the signal they receive, and triangulation estimates the position. (⚠ not in the college slides; taught in the SimplyExplained Wireless IDS video)", w: 2 },
+    { id: "u6q105", q: "What is the drawback when one sensor scans many Wi-Fi channels in turn?", o: ["It can miss activity on channels it is not watching", "It changes the password of every access point", "It permanently blocks all clients on those channels", "It turns the wireless network into a wired one"], a: 0, why: "While the sensor listens on one channel, a short event on another channel can go unseen. (⚠ not in the college slides; taught in the SimplyExplained Wireless IDS video)", w: 2 },
+    { id: "u6q106", q: "Which kind of attacker is hardest for a wireless intrusion detection system to notice?", o: ["One who floods the network with traffic", "One who only listens and never transmits", "One who jams the channel with strong noise", "One who sets up a new access point nearby"], a: 1, why: "A silent listener sends no signal, so the sensors have nothing to pick up. (⚠ not in the college slides; taught in the SimplyExplained Wireless IDS video)", w: 2 },
+    { id: "u6q107", q: "A handoff that moves a call to another channel within the same cell is called", o: ["Inter-cell handoff", "Frequency reuse", "Cell registration", "Intra-cell handoff"], a: 3, why: "Intra means within: the phone stays in the same cell but changes channel. (⚠ not in the college slides; taught in the Easy Engineering Classes video, lecture 11)", w: 3 },
+    { id: "u6q108", q: "What happens in an inter-cell handoff?", o: ["The call passes from one cell to another cell", "The phone changes only its ring tone and volume", "The call stays on the same channel of one cell", "Two phones exchange their SIM cards over the air"], a: 0, why: "Inter means between: the connection moves from the base station of one cell to that of another. (⚠ not in the college slides; taught in the Easy Engineering Classes video, lecture 11)", w: 3 },
+    { id: "u6q109", q: "Apart from a user moving away, which situation can lead to a handoff?", o: ["The screen of the phone is switched off by the user", "The current cell has too little free capacity", "The user saves a new name in the contact list", "The battery of the phone becomes fully charged"], a: 1, why: "When a cell is full, or there is strong interference, a call may be moved to another channel or cell. (⚠ not in the college slides; taught in the Easy Engineering Classes video, lecture 11)", w: 2 },
+    { id: "u6q110", q: "A phone in a moving car gets near the edge of its cell. What mainly shows that a handoff is needed?", o: ["The phone battery has just been fully charged", "The signal from the current base station gets weak", "The caller has been speaking for exactly one minute", "The phone number of the other person has changed"], a: 1, why: "Near the border the old signal fades while a neighbour base station becomes a better choice. (⚠ not in the college slides)", w: 3 },
+    { id: "u6q111", q: "A car drives from one cell into the next during a call. What should a successful handoff do?", o: ["End the call and ask the user to dial again", "Keep both phones silent until the car stops", "Move the old base station along with the car", "Let the new base station take over the same call"], a: 3, why: "The call is passed to the base station of the new cell, so the user can keep talking. (⚠ not in the college slides)", w: 3 },
+    { id: "u6q112", q: "What is the exposed terminal problem in a wireless network?", o: ["A station cannot hear another sender and causes a collision", "A station sends its data without any destination address", "A station loses its address because the antenna is uncovered", "A station holds back although its sending would cause no harm"], a: 3, why: "It hears a nearby sender and stays quiet, even though its own receiver would not be disturbed. (⚠ not in the college slides; source: Tanenbaum and Wetherall, Computer Networks, wireless LAN MAC protocols section)", w: 2 },
+    { id: "u6q113", q: "In CSMA/CA with RTS/CTS, what should another station do when it hears the CTS sent to someone else?", o: ["Start sending its own data at the same moment", "Send a second CTS to cancel the first one", "Stay quiet for the time reserved for that exchange", "Disconnect from the access point and join again"], a: 2, why: "The CTS warns nearby stations that the channel is reserved, so they defer and avoid a collision. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, 802.11 MAC protocol section, and the IEEE 802.11 standard)", w: 3 },
+    { id: "u6q114", q: "In a cellular network, what serves the phones inside one cell over the radio link?", o: ["A base station", "A DNS server", "A patch panel", "A repeater hub"], a: 0, why: "Each cell is covered by a base station, which phones reach by radio. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, cellular networks section)", w: 3 },
+    { id: "u6q115", q: "In a 4G LTE network, which part of the core connects the phone data to the public internet?", o: ["The SIM card", "The handset battery", "The gateway", "The radio antenna"], a: 2, why: "A gateway in the core network is the exit point between the mobile network and the internet. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, 4G LTE section)", w: 2 },
+    { id: "u6q116", q: "Why is it a design goal of Mobile IP that a moving device keeps its home IP address?", o: ["So that others can still find it and keep connections", "So that the device never needs any radio signal again", "So that every foreign network can delete its home agent", "So that the device can stop using routers completely"], a: 0, why: "Others keep using the same address, so they need not learn a new one each time the device moves. (⚠ not in the college slides; source: RFC 5944, IP Mobility Support for IPv4)", w: 3 },
+    { id: "u6q117", q: "In Mobile IP, the correspondent node is", o: ["The router that serves the mobile in a visited network", "The other device that is communicating with the mobile node", "The temporary address given to the mobile when away", "The router in the home network that tunnels the packets"], a: 1, why: "The correspondent node is the communication partner of the mobile node. (⚠ not in the college slides; source: RFC 5944, which defines it as a peer with which a mobile node is communicating)", w: 2 },
   ],
   exam: [
     { id: "u6e01", type: "brief", q: "What are the main characteristics of wireless channels?", pts: ["Path loss that grows with distance, shadowing and multipath fading (1)", "Interference and noise, variable quality, hidden terminal problem (1)"], real: "BS2082 model, Section A" },
@@ -3069,6 +3161,9 @@ window.CNW.units[6] = {
     { id: "u7q52", q: "A site-to-site VPN needs the data kept secret. Which IPsec protocol gives encryption?", o: ["AH", "ESP", "ARP", "ICMP"], a: 1, why: "ESP (Encapsulating Security Payload) gives encryption plus integrity and authentication; AH gives no encryption. (⚠ not in the college slides)", w: 3 },
     { id: "u7q53", q: "In IPsec tunnel mode,", o: ["Only the TCP header is encrypted", "No new header is added", "The packet is sent without any protection", "The whole original packet is wrapped inside a new packet"], a: 3, why: "Tunnel mode wraps the whole packet in a new one, so it is used for VPNs between two gateways. (⚠ not in the college slides)", w: 3 },
     { id: "u7q54", q: "IPsec transport mode", o: ["Protects the payload, keeps the original IP header", "Wraps the whole packet inside a new packet", "Is used only to protect Wi-Fi links", "Replaces TLS for all secure websites"], a: 0, why: "Transport mode is host to host; tunnel mode (whole packet wrapped) is used for VPNs between gateways. (⚠ not in the college slides)", w: 2 },
+    { id: "u7q55", q: "In a toy RSA example the public key is (5, 14) and the message number is 2. What is the ciphertext?", o: ["10", "32", "4", "7"], a: 2, why: "Compute 2^5 mod 14. 2^5 = 32, and 32 mod 14 = 4. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 8.2.2, public-key encryption and RSA)", w: 3 },
+    { id: "u7q56", q: "In a toy RSA example the private key is (11, 14) and the ciphertext is 4. Which calculation recovers the message?", o: ["4 + 11 mod 14", "11^4 mod 14", "4^14 mod 11", "4^11 mod 14"], a: 3, why: "Decryption raises the ciphertext to the private exponent and takes mod n: 4^11 mod 14 = 2. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 8.2.2, public-key encryption and RSA)", w: 3 },
+    { id: "u7q57", q: "Why is the modulus 14 in a classroom RSA example not secure at all?", o: ["It is so small that its factors 2 and 7 are found at once", "It is an even number, so no message can be encrypted", "It is larger than the biggest key that RSA can use", "It makes the public key and the message exactly equal"], a: 0, why: "RSA is safe only when n is very large and hard to factor. (⚠ not in the college slides; source: Kurose and Ross, Computer Networking, section 8.2.2, public-key encryption and RSA)", w: 2 },
   ],
   exam: [
     { id: "u7e01", type: "brief", q: "Name the three components of the CIA triad in network security.", pts: ["Confidentiality (0.5), integrity (0.5), availability (0.5)", "One line of meaning for each (0.5)"], real: "BS2082 model, Section A" },
@@ -3209,7 +3304,7 @@ window.CNW.units[7] = {
 </table>
 <p>This is often called <b>AIOps</b> (AI for IT operations). Needs good data; models can be wrong, so humans keep oversight.</p>
 <h4>Network automation</h4>
-<p>Replacing manual steps by software: <b>scripts</b> and tools (for example <b>Ansible</b>, a tool that runs the same configuration task on many devices), <b>APIs</b> (application programming interfaces: ways for programs to talk to devices; for example a <b>REST API</b>, a simple style of web API that uses ordinary HTTP requests) and standard models and protocols (<b>NETCONF with YANG</b>: NETCONF is a protocol to send configurations to devices; YANG is the data model that describes them) to configure devices; <b>infrastructure as code</b> (configurations kept as versioned files that tools apply automatically: every change is saved, so you can see the history and go back); <b>streaming telemetry</b> (devices push data continuously, more detailed than SNMP polling every few minutes); and <b>self-healing</b> responses. Benefits: speed, consistency, fewer mistakes, lower cost, and it scales to thousands of devices. Works hand in hand with SDN (Unit 4) and IBN.</p>
+<p>Replacing manual steps by software: <b>scripts</b> and tools (for example <b>Ansible</b>, a tool that runs the same configuration task on many devices), <b>APIs</b> (application programming interfaces: ways for programs to talk to devices; for example a <b>REST API</b>, a simple style of web API that uses ordinary HTTP requests) and standard models and protocols (<b>NETCONF with YANG</b>: NETCONF is a protocol to send configurations to devices; YANG is the data model that describes them) to configure devices; <b>infrastructure as code</b> (configurations kept as versioned files that tools apply automatically: every change is saved, so you can see the history and go back); <b>streaming telemetry</b> (devices push data continuously, more detailed than SNMP polling every few minutes); and <b>self-healing</b> responses. Benefits: speed, consistency, fewer mistakes, lower cost, and it scales to thousands of devices. Works hand in hand with SDN (Unit 4) and IBN. <b>Orchestration</b> means coordinating many automated tasks (scripts) across the network as one larger job. From most manual to most hidden configuration: typing commands by hand, scripts, orchestration, intent-based networking (each step hides more of the configuration). (⚠ source: Phil Gervasi, What is Intent Based Networking?, and RFC 9315)</p>
 <p><b>Challenges</b> of IBN, AI and automation: cost of new tools; staff need new skills (programming); being tied to one vendor's system; a wrong script or intent can push the same error to every device at once; and the automation system itself must be kept secure.</p>
 
 <h3>Exam checklist, Unit 8</h3>
@@ -3260,6 +3355,13 @@ window.CNW.units[7] = {
     { id: "u8q37", q: "Which is a reason network management is needed?", o: ["A network has too many devices to check by hand", "Networks never fail on their own", "It makes cables cheaper", "It removes the need for IP addresses"], a: 0, why: "Also: downtime stops work and costs money, and problems should be found before users notice them.", w: 2 },
     { id: "u8q38", q: "In Wireshark, which filter decides which packets are shown on the screen, for example only DNS?", o: ["Capture filter", "Firewall filter", "Display filter", "MAC filter"], a: 2, why: "A capture filter decides which packets are recorded; a display filter decides which recorded packets are shown.", w: 2 },
     { id: "u8q39", q: "Wireshark can follow one TCP conversation. This means it", o: ["Blocks the conversation", "Encrypts the conversation", "Sends the conversation to an SNMP manager", "Shows that one conversation's packets from start to end"], a: 3, why: "Useful to see a whole exchange, such as one web page request and its reply.", w: 2 },
+    { id: "u8q40", q: "Which list goes from the most manual way of running a network to the most hidden configuration?", o: ["Intent-based, orchestration, scripts, typing by hand", "Scripts, typing by hand, intent-based, orchestration", "Typing by hand, scripts, orchestration, intent-based", "Orchestration, intent-based, typing by hand, scripts"], a: 2, why: "Each step hides more detail: manual commands, then scripts, then orchestration, then intent-based networking. (⚠ not in the college slides; source: Phil Gervasi, What is Intent Based Networking? (the video for this topic), and RFC 9315)", w: 2 },
+    { id: "u8q41", q: "An engineer only states that a new service must be available, and the system builds the device settings. This is", o: ["Intent-based networking", "Manual CLI configuration", "Packet capture analysis", "Static routing by hand"], a: 0, why: "In intent-based networking you state the goal, and the system turns it into configuration. (⚠ not in the college slides; source: RFC 9315, Intent-Based Networking: Concepts and Definitions)", w: 3 },
+    { id: "u8q42", q: "Why are tools such as Python scripts or Ansible used in network automation?", o: ["To make the cables carry signals over longer distances", "To apply settings to many devices without typing on each", "To replace every router with an ordinary desktop screen", "To hide the network traffic from the people who manage it"], a: 1, why: "A script or tool repeats the configuration steps on many devices, which saves time and reduces typing mistakes. (⚠ not in the college slides; source: Ansible documentation, docs.ansible.com)", w: 3 },
+    { id: "u8q43", q: "What is a main problem with configuring a large network by hand, one device at a time?", o: ["The devices can no longer use any IP addresses", "The routers stop forwarding packets after each login", "It works only when the network has a single device", "It is slow and small typing mistakes are easy to make"], a: 3, why: "Repeating commands on many devices takes long and invites errors and differences between devices. (⚠ not in the college slides; source: Phil Gervasi, What is Intent Based Networking?)", w: 3 },
+    { id: "u8q44", q: "Compared with running single scripts, what does network orchestration add?", o: ["It removes the need for any network devices", "It makes engineers type every command again", "It coordinates many automated tasks as one larger job", "It changes packet switching into circuit switching"], a: 2, why: "Orchestration sits above the scripts and coordinates them across the network, so the user works at a higher level. (⚠ not in the college slides; source: Phil Gervasi, What is Intent Based Networking? (the video for this topic), and RFC 9315)", w: 2 },
+    { id: "u8q45", q: "In Wireshark, what do you normally choose before a live capture can start?", o: ["The network interface to listen on", "The password of the web server", "The routing protocol of the ISP", "The size of the monitor screen"], a: 0, why: "Wireshark captures from a chosen interface, such as the Wi-Fi or Ethernet adapter. (⚠ not in the college slides; source: Wireshark User's Guide, capture interfaces)", w: 2 },
+    { id: "u8q46", q: "Why can a password sent with plain HTTP often be read in a packet capture?", o: ["Wireshark breaks every kind of encryption by itself", "Routers add a readable copy of it to every packet", "The password is stored inside each Ethernet cable", "Plain HTTP does not encrypt the data that it carries"], a: 3, why: "Plain HTTP sends data as readable text, so anyone who captures the packets can read it. HTTPS encrypts it. (College slides: HTTP is not secure, so use HTTPS. ⚠ The packet capture detail is not in the slides; source: RFC 2818, HTTP Over TLS)", w: 3 },
   ],
   exam: [
     { id: "u8e01", type: "brief", q: "Define SNMP and its role in network management.", pts: ["Simple Network Management Protocol: an application-layer protocol (UDP 161/162) for monitoring and managing network devices (1)", "A manager reads and sets values in agents' MIBs and receives traps (1)"], real: "BS2082 model, Section A; BS2082 model B, Section A" },
@@ -4241,7 +4343,106 @@ window.CNW_QTOPIC = {
   "u4q124": ["4.7"],
   "u4q125": ["4.7"],
   "u4q126": ["4.7"],
-  "u4q127": ["4.7"]
+  "u4q127": ["4.7"],
+  "u1q137": ["1.5"],
+  "u1q138": ["1.5"],
+  "u1q139": ["1.5"],
+  "u1q140": ["1.5"],
+  "u1q141": ["1.5"],
+  "u1q142": ["1.4"],
+  "u1q143": ["1.4"],
+  "u1q144": ["1.7"],
+  "u1q145": ["1.7"],
+  "u1q146": ["1.9"],
+  "u1q147": ["1.9"],
+  "u1q148": ["1.9"],
+  "u1q149": ["1.9"],
+  "u2q64": ["2.4"],
+  "u2q65": ["2.4"],
+  "u2q66": ["2.4"],
+  "u2q67": ["2.6"],
+  "u2q68": ["2.6"],
+  "u2q69": ["2.6"],
+  "u2q70": ["2.8"],
+  "u2q71": ["2.8"],
+  "u2q72": ["2.8"],
+  "u2q73": ["2.8"],
+  "u2q74": ["2.8"],
+  "u2q75": ["2.8"],
+  "u3q68": ["3.7"],
+  "u3q69": ["3.7"],
+  "u3q70": ["3.7"],
+  "u4q128": ["4.1"],
+  "u4q129": ["4.1"],
+  "u4q130": ["4.1"],
+  "u4q131": ["4.1"],
+  "u5q100": ["5.9"],
+  "u5q101": ["5.9"],
+  "u5q102": ["5.9"],
+  "u5q103": ["5.9"],
+  "u5q104": ["5.9"],
+  "u5q105": ["5.9"],
+  "u5q106": ["5.9"],
+  "u5q107": ["5.9"],
+  "u6q100": ["6.8"],
+  "u6q101": ["6.8"],
+  "u6q102": ["6.8"],
+  "u6q103": ["6.8"],
+  "u5q108": ["5.1"],
+  "u5q109": ["5.1"],
+  "u5q110": ["5.1"],
+  "u5q111": ["5.5"],
+  "u5q112": ["5.5"],
+  "u5q113": ["5.5"],
+  "u5q114": ["5.8"],
+  "u5q115": ["5.8"],
+  "u5q116": ["5.8"],
+  "u5q117": ["5.9"],
+  "u5q118": ["5.9"],
+  "u5q119": ["5.9"],
+  "u5q120": ["5.9"],
+  "u5q121": ["5.9"],
+  "u5q122": ["5.9"],
+  "u6q104": ["6.8"],
+  "u6q105": ["6.8"],
+  "u6q106": ["6.8"],
+  "u6q107": ["6.7"],
+  "u6q108": ["6.7"],
+  "u6q109": ["6.7"],
+  "u3q71": ["3.7"],
+  "u3q72": ["3.7"],
+  "u3q74": ["3.7"],
+  "u3q75": ["3.7"],
+  "u4q132": ["4.12"],
+  "u4q133": ["4.12"],
+  "u4q134": ["4.12"],
+  "u6q110": ["6.7"],
+  "u6q111": ["6.7"],
+  "u8q40": ["8.9"],
+  "u8q41": ["8.9"],
+  "u8q42": ["8.11"],
+  "u8q43": ["8.11"],
+  "u8q44": ["8.11"],
+  "u8q45": ["8.6"],
+  "u8q46": ["8.7"],
+  "u7q55": ["7.3"],
+  "u7q56": ["7.3"],
+  "u7q57": ["7.3"],
+  "u6q112": ["6.5"],
+  "u6q113": ["6.5"],
+  "u6q114": ["6.6"],
+  "u6q115": ["6.6"],
+  "u6q116": ["6.7"],
+  "u6q117": ["6.7"],
+  "u3q73": ["3.3"],
+  "u3q76": ["3.3"],
+  "u3q77": ["3.3"],
+  "u3q78": ["3.7"],
+  "u4q136": ["4.3"],
+  "u4q137": ["4.3"],
+  "u4q139": ["4.12"],
+  "u4q140": ["4.12"],
+  "u4q141": ["4.12"]
 };
 </script>
 <script>/* Discrete Mathematics and Probability (BCSNT 6023; the public course list calls it DSM-114) - Unit 1: Introduction to Discrete Structures
@@ -6246,6 +6447,7 @@ window.DMP.units[9] = {
 
 <h3>10.3 Spanning trees</h3>
 <p>A <b>spanning tree</b> of a connected, undirected graph G is a part of G that contains <b>all the vertices</b> of G and is a <b>tree</b>. So it is connected, it has no cycle, and it uses the minimum possible number of edges: <b>n − 1</b> edges for n vertices (college slides).</p>
+<p>A graph made from some of the vertices and edges of G is called a <b>subgraph</b> of G (college slides). So in the exam you can also say: a spanning tree is a subgraph that contains all the vertices and is a tree.</p>
 <ul>
 <li>A cycle graph with 4 vertices has 4 edges. Remove any one edge and a tree is left. So it has <b>4</b> spanning trees ⚠ (a calculation, not in the slides). In the same way a triangle (3 vertices) has <b>3</b> spanning trees (college slides, slide 11: the triangle K3 and its 3 spanning trees are drawn).</li>
 <li>A graph that is already a tree has exactly <b>one</b> spanning tree: itself. ⚠</li>
@@ -7079,6 +7281,7 @@ window.DMP.units[6] = {
 <tr><td>Testing two tyres</td><td>test two tyres for "Grade A" balance</td><td>{(Pass, Pass), (Pass, Fail), (Fail, Pass), (Fail, Fail)}: 4 outcomes</td><td>at least one tyre fails: {(Pass, Fail), (Fail, Pass), (Fail, Fail)}: 3 outcomes</td></tr>
 </table>
 <p><b>⚠ Equally likely outcomes (Rosen 7.1).</b> If every outcome in S is equally likely, then <b>P(E) = (number of outcomes in E) / (number of outcomes in S)</b>. The slides' lists of outcomes do not say whether Pass and Fail are equally likely; they only define the events. If they were, the "at least one tyre fails" event would have probability 3/4.</p>
+<p>A <b>fair</b> coin or die is one where every outcome is equally likely (⚠ not in the college slides; source: K. Rosen, Discrete Mathematics and Its Applications, 7.2).</p>
 <p class="ex"><b>Examples (own, computed).</b> One die: S = {1, 2, 3, 4, 5, 6}. Even number: 3/6 = <b>1/2</b>. More than 4: {5, 6}, so <b>1/3</b>.<br>Two dice: 36 outcomes. Sum 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1), so 6/36 = <b>1/6</b>. Sum 7 or 11 (they cannot happen together): 8/36 = <b>2/9</b>.</p>
 
 <h3>7.2 Axioms and basic rules</h3>
@@ -7143,6 +7346,7 @@ window.DMP.units[6] = {
 <p class="ex"><b>Slide example (exam question): spam filter.</b> The slides call it a "Naive Bayes" filter: a spam filter that uses Bayes' theorem on the words of an e-mail. 10% of all e-mails are Spam (S). 70% of Spam e-mails contain the word "Offer" (W). Only 5% of non-spam e-mails contain it. An e-mail contains "Offer". Probability that it is Spam?<br>Given: P(S) = 0.10; P(not S) = 1 − 0.10 = 0.90; P(W|S) = 0.70; P(W|not S) = 0.05 (the slides call this the <b>false positive rate</b>: a clean e-mail that looks like spam).<br>P(W) = 0.70 × 0.10 + 0.05 × 0.90 = 0.07 + 0.045 = <b>0.115</b>.<br>P(S|W) = (0.70 × 0.10)/0.115 = 0.07/0.115 ≈ <b>0.6087</b>, that is <b>60.87%</b>.<br>⚠ Why the chance went up (explanation): the prior was 10%, the posterior is about 61%. The word "Offer" is much more common in Spam (70%) than in clean e-mail (5%), so seeing it is evidence for Spam. Evidence that is more likely for Spam than for clean e-mail raises the probability of Spam. (In the Red King example the evidence Red was equally likely for Kings and for other cards, so the chance did not change.)</p>
 <p class="ex"><b>Slide example: the medical test.</b> The slides call it the "Medical Test Paradox", the most famous use of Bayes' theorem. A disease affects 0.1% of people. The test is positive for 99% of the sick (sensitivity) and negative for 95% of the healthy (specificity). A person tests positive. Probability of having the disease?<br>P(D) = 0.001; P(not D) = 0.999; P(Positive|D) = 0.99; false positive rate = 1 − 0.95 = 0.05, so P(Positive|not D) = 0.05.<br>P(Positive) = 0.99 × 0.001 + 0.05 × 0.999 = 0.00099 + 0.04995 = <b>0.05094</b>.<br>P(D|Positive) = 0.00099/0.05094 ≈ <b>0.0194</b>, that is <b>1.94%</b>.</p>
 <p><b>Why this matters (slides): the base rate fallacy.</b> When the prior (the disease rate) is extremely low, even a very accurate test produces more false positives than true positives. A "99% accurate" test still means only about a 1.94% chance of being sick after one positive result. (Slide slip: the test is 99% <b>sensitive</b> and 95% <b>specific</b>; its overall accuracy is about 95%, not 99%.)</p>
+<p>A <b>fallacy</b> is an error in reasoning (college slides, Unit 3). Here the error is to <b>ignore the very low prior</b> (the base rate) and to believe that a positive result means you are probably sick.</p>
 <p><b>⚠ Natural frequencies (explanation, same numbers).</b> Take 100 000 people. 100 are sick (0.1%): 99 of them test positive. 99 900 are healthy: 5% of them, 4995, test positive by mistake. In all 99 + 4995 = 5094 people test positive, and only 99 of them are sick: 99/5094 ≈ 0.0194. This is the same answer, with no formula.</p>
 <p class="ex"><b>⚠ One more (own, computed).</b> Machine A makes 60% of the items and 2% of its items are defective. Machine B makes 40% and 5% of its items are defective. A defective item is found. Probability it came from A? P(defective) = 0.6 × 0.02 + 0.4 × 0.05 = 0.012 + 0.020 = 0.032. P(A|defective) = 0.012/0.032 = <b>0.375</b>. (From B: 0.625.)</p>
 <p class="tip">Exam habit for Bayes questions: write "Given", then find P(not S), then the total P(W) with both products, then the Bayes formula, then the number and the sentence ("there is a 60.87% probability that ...").</p>
@@ -8056,7 +8260,7 @@ window.CSYS.units[2] = {
 <p><b>⚠ Model paper (Paper 1 A3, 2 marks): illustrate the IEEE 754 single-precision format.</b> 32 bits: 1 sign bit (0 = positive, 1 = negative), 8 exponent bits (stored with bias 127), 23 fraction (mantissa) bits. Value = (−1)<sup>sign</sup> × 1.fraction × 2<sup>(exponent − 127)</sup>. Layout: | S | EEEEEEEE | FFFFFFFFFFFFFFFFFFFFFFF |.</p>
 
 <h3>3.5 Precision and rounding issues</h3>
-<p>Floating-point numbers <b>cannot represent all real numbers exactly</b>. Example: 0.1 in binary is a repeating fraction, <b>0.0001100110011...</b>, so the computer rounds it. ⚠ (explanation) Not every fraction has this problem: halves, quarters, eighths and their sums are exact in binary (0.5 = 0.1₂, 0.25 = 0.01₂, 0.75 = 0.11₂), and whole numbers such as 2 are exact too. Rounding methods (chapter):</p>
+<p>Floating-point numbers <b>cannot represent all real numbers exactly</b>. Example: 0.1 in binary is a repeating fraction, <b>0.0001100110011...</b>, so the computer rounds it. 0.2 is also a repeating fraction in binary, <b>0.001100110011...</b>, so it is rounded too (⚠ not in the college slides; source: Python documentation, Floating-Point Arithmetic: Issues and Limitations). ⚠ (explanation) Not every fraction has this problem: halves, quarters, eighths and their sums are exact in binary (0.5 = 0.1₂, 0.25 = 0.01₂, 0.75 = 0.11₂), and whole numbers such as 2 are exact too. Rounding methods (chapter):</p>
 <table>
 <tr><th>Method</th><th>Description</th></tr>
 <tr><td>Round to nearest</td><td>most common</td></tr>
@@ -10464,6 +10668,7 @@ window.PROG.units[0] = {
 <tr><td><b>Rich library support</b></td><td>many built-in libraries</td></tr>
 <tr><td><b>Object oriented + procedural</b></td><td>we get the benefits of OOP and "the best of both worlds"</td></tr>
 </table>
+<p><b>Readability:</b> Python is easy to understand and maintain because its syntax is simple and it uses <b>indentation</b> (spaces at the start of a line) to show which statements belong together.</p>
 <h4>Why Python? C style and Java style (slides)</h4>
 <p><b>C</b> concentrates on the <b>procedural</b> side: a C program is a combination of <b>functions</b>. <b>Java</b> uses <b>classes and objects</b> to represent real-world entities, and you cannot write a Java program without at least one class, which makes small programs <b>lengthy</b>. Example from the slides: adding two numbers needs a whole class in Java:</p>
 <pre>class Add{
@@ -10507,6 +10712,7 @@ window.PROG.units[0] = {
 <li>Type the program and <b>Save As</b> first.py.</li>
 <li>Run &gt; <b>Run Module</b> (F5). The output appears in the shell.</li>
 </ol>
+<p><b>print can show several items.</b> print('Hello', 'BCS') shows Hello BCS. <b>sep</b> is what goes between the items (normally one space); <b>end</b> is what goes after the last item (normally a new line). A line starting with # is a comment: Python ignores it. name = 'Sita' stores text in a variable, and + joins two strings: 'Hello, ' + name gives Hello, Sita. len('Python') gives 6, the number of characters. type(5) shows &lt;class 'int'&gt; and type('5') shows &lt;class 'str'&gt; (⚠ source for the type output: Python documentation).</p>
 
 <h3>1.5 How Python executes a program (slides)</h3>
 <p><b>Steps (slide figure):</b> x.py (source code) → <b>compiler</b> → x.pyc (<b>byte code</b>) → <b>PVM</b> (Python Virtual Machine) → machine code → the processor runs it and the result is displayed.</p>
@@ -10713,6 +10919,7 @@ window.PROG.units[1] = {
 <tr><td>format('Hello', '&gt;20')</td><td>15 spaces followed by 'Hello' (right-justified)</td></tr>
 </table>
 <p class="tip">⚠ <b>Slide slips:</b> the slide prints the last number as 13,402.24; Python gives '13,402.25'. The slide seems to print '&lt; 20' with a space; with a space Python raises an error, so write '&lt;20' with no space. 'e' can be used for very large or small values: format(1234567.0, '.2e') gives '1.23e+06'.</p>
+<p>Because floats are only approximate, 0.1 + 0.2 == 0.3 is False: the sum is 0.30000000000000004 (⚠ not in the college slides; source: Python documentation, Floating Point Arithmetic).</p>
 
 <h3>2.3 Variables, identifiers and keywords (slides)</h3>
 <p>A <b>variable</b> is a name (identifier) associated with a value; it can be given different values while the program runs.</p>
@@ -10785,6 +10992,7 @@ window.PROG.units[1] = {
 <tr><td>^ (xor)</td><td>1 if the bits are different</td><td>5 ^ 3 gives 6 (110)</td></tr>
 <tr><td>~ (negation)</td><td>flips every bit</td><td>⚠ ~5 gives -6 (in Python ~x is -x - 1)</td></tr>
 </table>
+<p>With strings, + joins ('12' + '3' gives '123') and * repeats ('ab' * 3 gives 'ababab'). When print is given several items, it shows one space between them.</p>
 
 <h3>2.5 Precedence, associativity and expressions (slides)</h3>
 <p>An <b>expression</b> is a combination of symbols (operators and operands) that evaluates to a value, for example 4 + (3 * k). A <b>subexpression</b> is part of a larger one; brackets mark them. 4 + (3 * 2) gives 10; (4 + 3) * 2 gives 14.</p>
@@ -11134,6 +11342,7 @@ print(s)</pre>
 for i in range(6, 0, -1):
     print('*' * i)</pre>
 <p>The first prints 1 to 5 stars (5 rows); the second prints 6 down to 1 stars (6 rows). With two nested loops: for i in range(1, 6):, inside it for j in range(i): with print('*', end='') indented under it, then print() inside the outer loop, after the inner loop, to end the row.</p>
+<p><b>end</b> sets what print writes after the item: end=' ' writes a space instead of a new line.</p>
 
 <h3>3.7 break and continue (slides)</h3>
 <table>
@@ -11590,6 +11799,7 @@ window.PROG.units[4] = {
 <h3>5.1 Lists (slides)</h3>
 <ul>
 <li><b>Data structures</b> are containers that organise and group data. A <b>list</b> is a <b>linear</b> data structure: its elements are stored in sequence.</li>
+<li>A data structure stores data so that a program can access and change it efficiently (⚠ not in the college slides; source: Cormen and others, Introduction to Algorithms).</li>
 <li>A Python list is <b>mutable</b> (its contents can change), of <b>variable length</b>, and can hold <b>mixed types</b>. Insertion order is preserved and <b>duplicates are allowed</b>.</li>
 <li>Written with square brackets: [1, 2, 3], ['one', 'two', 'three'], ['apples', 50, True]. [] is the empty list.</li>
 <li><b>Zero-based indexing:</b> the first element is at index 0, the last at n - 1. With lst = [1, 2, 3]: lst[0] is 1, lst[1] is 2, lst[2] is 3.</li>
@@ -11613,6 +11823,7 @@ fruit.reverse()           # ['mango', 'coconut', 'cherry', 'banana']
 fruit.sort()              # ['banana', 'cherry', 'coconut', 'mango']</pre>
 <p class="ex"><b>Slide practice.</b> lst = [10, 20, 30]; del lst[2] gives [10, 20]; lst.insert(1, 15) gives [10, 15, 20]; lst[0] = 5 gives [5, 15, 20]; lst.append(40) gives [5, 15, 20, 40]; lst.sort() keeps [5, 15, 20, 40].</p>
 
+<p>sort() changes the list itself and returns None; sorted(list1) gives a new sorted list and leaves list1 as it was (⚠ not in the college slides; source: Python documentation, Sorting HOW TO).</p>
 <h3>5.2 Iterating over lists (slides)</h3>
 <pre>nums = [10, 20, 30, 40, 50, 60]
 for k in nums:
@@ -11703,6 +11914,7 @@ else:
 <p><b>Iterating:</b> for key in colours: print(key) loops over the keys; colours[key] gives the value. <b>keys()</b> gives the keys, <b>values()</b> the values, <b>items()</b> the (key, value) pairs: for key, value in colours.items(): print(key, value). ⚠ In Python 3, items(), keys() and values() return <b>view objects</b>, not lists (the slide's "list of tuples" is Python 2 wording); wrap them in list() to see a list.</p>
 <p class="ex"><b>Slide practice with d = {'A': 10, 'B': 20, 'C': 30}.</b> list(d.keys()) gives ['A', 'B', 'C']; list(d.values()) gives [10, 20, 30]; list(d.items()) gives [('A', 10), ('B', 20), ('C', 30)]. Sum of the values: sum(d.values()) gives 60. Swap keys and values: {v: k for k, v in d.items()} gives {10: 'A', 20: 'B', 30: 'C'}. Join d1 = {1: "saurav", 2: "ram"} and d2 = {3: "shyam", 4: "hari"}: d3 = d1.copy() then d3.update(d2) gives {1: 'saurav', 2: 'ram', 3: 'shyam', 4: 'hari'}.</p>
 
+<p>d.get(key, 0) gives the value of the key, or 0 if the key is missing, with no error (⚠ not in the college slides; source: Python documentation, dict).</p>
 <h3>5.6 Sets and frozensets (slides)</h3>
 <ul>
 <li>A <b>set</b> is a <b>mutable</b>, <b>unordered</b> collection with <b>no duplicates</b>, written in braces: {'jack', 'sparrow'}. It has no indexing or slicing. Uses: membership tests, removing duplicates, and union, intersection, difference.</li>
@@ -11886,6 +12098,7 @@ window.PROG.units[5] = {
 <li>A short file name is looked for in the program's folder (slides). ⚠ More exactly, Python looks in the <b>current working directory</b>; in IDLE this is the program's folder, but from a terminal it can be another folder (source: Python documentation, open).</li>
 <li>An <b>absolute path</b> gives the full location: f=open('C:/Users/gtmsa/OneDrive/Desktop/abc.txt','r').</li>
 <li>When the program has finished, <b>close</b> the file: <b>f.close()</b>. Forgetting it can cause problems: changes may not be saved until the file is closed. A closed file can be opened again, and reading starts again at the beginning.</li>
+<li>close() also frees the computer resources that the open file was using (⚠ not in the college slides; source: Python documentation, Reading and Writing Files).</li>
 </ul>
 <table>
 <tr><th>Mode</th><th>Meaning</th></tr>
@@ -11919,6 +12132,7 @@ print(str)</pre>
 <p>Output: ['hello world\\n', 'welcome to python'] (a list; the last line has no \\n). ⚠ The slide forgets f.close() here.</p>
 <p class="tip">⚠ The slides name the variable str; avoid that name, because it hides the built-in str() function. Use text or line instead.</p>
 
+<p>for line in f: reads the file one line at a time. line.strip() removes the new line and spaces at both ends, and line.upper() gives the text in capitals (⚠ not in the college slides; source: Python documentation).</p>
 <h3>6.5 Writing and copying (slides)</h3>
 <pre>f=open('C:/Users/gtmsa/OneDrive/Desktop/xyz.txt','w')
 str=input("enter the text you want to write")
@@ -11954,6 +12168,7 @@ finally:
     print('Done')</pre>
 <p>Opening a file that does not exist with 'r' causes the error <b>FileNotFoundError</b>. So if marks.txt is missing, except catches that error: the program prints The file does not exist, then Done.</p>
 
+<p>f.closed is True when the file has been closed. int('abc') raises ValueError. An else block after except runs only when no error happened (⚠ not in the college slides; source: Python documentation, Errors and Exceptions).</p>
 <h3>How to write the answers in the exam</h3>
 <ul>
 <li><b>Program questions:</b> open with the right mode, read or write, close (or use with), and show the file content or output.</li>
@@ -12185,8 +12400,9 @@ c.show_age()   # I am 30 years old</pre>
 <tr><td><b>Hierarchical</b></td><td>several children of one parent</td><td>Child1(Parent) and Child2(Parent)</td></tr>
 <tr><td><b>Hybrid</b></td><td>a combination of types</td><td>B(A), C(A), D(B, C)</td></tr>
 </table>
-<p class="ex"><b>Hybrid and the MRO (slides).</b> A, B and C each define show(); class D(B, C): pass. d.show() prints <b>B class</b>, because Python searches the classes in the <b>Method Resolution Order</b>: D.mro() gives D, B, C, A, object; print(D.mro()) prints [&lt;class '__main__.D'&gt;, &lt;class '__main__.B'&gt;, &lt;class '__main__.C'&gt;, &lt;class '__main__.A'&gt;, &lt;class 'object'&gt;]. ⚠ This solves the "diamond problem" of multiple inheritance: Python uses the C3 linearisation (source: Python documentation, MRO).</p>
+<p class="ex"><b>Hybrid and the MRO (slides).</b> A, B and C each define show(); class D(B, C): pass. B(A) and C(A) override show(): A's show() prints A class, B's prints B class and C's prints C class. d.show() prints <b>B class</b>, because Python searches the classes in the <b>Method Resolution Order</b>: D.mro() gives D, B, C, A, object; print(D.mro()) prints [&lt;class '__main__.D'&gt;, &lt;class '__main__.B'&gt;, &lt;class '__main__.C'&gt;, &lt;class '__main__.A'&gt;, &lt;class 'object'&gt;]. ⚠ This solves the "diamond problem" of multiple inheritance: Python uses the C3 linearisation (source: Python documentation, MRO).</p>
 
+<p>isinstance(obj, Parent) is True if obj was made from Parent or from a child class of Parent (⚠ not in the college slides; source: Python documentation, isinstance).</p>
 <h3>7.5 Public, protected and private (slides)</h3>
 <ul>
 <li><b>Public</b> (self.name): accessible everywhere.</li>
@@ -12361,6 +12577,203 @@ window.PROG.units[6].lesson = [
   { say: "Let us recap. A class is a blueprint and an object is an instance. Self is the current object, and init is the constructor. Variables are instance, class or local; methods are instance, class or static. Inheritance reuses a parent, and super calls it. Underscores mark protected and private names. Polymorphism means the same call behaves differently. Now practise the quiz for this unit.", show: "class · object · self · __init__<br>instance · class · static<br>inheritance · super() · polymorphism" }
 ];
 </script>
+<script>/* Principle of Programming (BCSNT 6013) - Unit 8: THEORY 1, grammars, BNF and parse trees.
+   Built 2026-12-08 by study chat 2 after Prabesh's "Yes, build it".
+   Source: three class notes taught on 2026-12-08 (source-of-truth\class-notes\2026-12-08, CHECK-NOTES.md there).
+   It is theory outline Unit 1 "Syntax and Semantics" (part of it only). It sits at index 7 because units 1-7 are the Python units.
+   Quiz and exam items ask only what these notes teach. The parse tree drawing in class note 1.3 skipped a step; fixed here. */
+window.PROG = window.PROG || { code: "BCSNT 6013", title: "Principle of Programming", units: [] };
+
+window.PROG.units[7] = {
+  id: "p8",
+  title: "Theory: Grammars, BNF and Parse Trees",
+  syllabus: [
+    "8.1 Context-free grammar (CFG): why it is needed, production rules and the four parts",
+    "8.2 BNF and EBNF: two ways to write grammar rules",
+    "8.3 Derivation and parse trees"
+  ],
+  notes: `
+<p class="tip"><b>This is theory, not Python.</b> It follows the three notes taught in class (Context Free Grammar, BNF, Parse Trees). It shows as Unit 8 because Units 1 to 7 are the Python units. The course outline lists these topics in its first theory unit, and more theory may come.</p>
+
+<h3>8.1 Context-free grammar (class note 1.1)</h3>
+<p><b>The problem:</b> how can a computer know whether a statement has the correct structure?</p>
+<ul>
+<li><code>a = 10 + 20</code> and <code>a = (10 + 20) * 5</code> are <b>syntactically valid</b>.</li>
+<li><code>a = + * 10</code> is <b>syntactically invalid</b>: the operators and operands are not arranged by the rules of an arithmetic expression.</li>
+</ul>
+<p>A <b>Context-Free Grammar (CFG)</b> is a collection of <b>production rules</b> that defines how strings or sentences can be generated from a given set of symbols.</p>
+<p><b>English example</b> (The student reads a book):</p>
+<pre style="overflow-x:auto">Sentence   → NounPhrase VerbPhrase
+NounPhrase → Article Noun
+VerbPhrase → Verb NounPhrase
+Article    → The | A
+Noun       → Student | Book
+Verb       → Reads</pre>
+<p><b>Programming example</b> (arithmetic expressions). The arrow → means "can be replaced by".</p>
+<pre style="overflow-x:auto">E → E + E
+E → E * E
+E → (E)
+E → id</pre>
+<p>E is an arithmetic expression, + is addition, * is multiplication, id is an identifier (a variable name).</p>
+<p><b>Making a + b:</b></p>
+<pre style="overflow-x:auto">E  →  E + E  →  id + id  →  a + b</pre>
+<p><b>The four parts of a CFG:</b> G = (V, T, P, S)</p>
+<table>
+<tr><th>Letter</th><th>Name</th><th>Meaning</th></tr>
+<tr><td>V</td><td>Non-terminals (variables)</td><td>Stand for grammar structures; they can be expanded. Example: E, T, F</td></tr>
+<tr><td>T</td><td>Terminals</td><td>The actual symbols in the final expression. Example: +, *, (, ), id</td></tr>
+<tr><td>P</td><td>Production rules</td><td>Say how non-terminals can be expanded</td></tr>
+<tr><td>S</td><td>Start symbol</td><td>Where the derivation begins</td></tr>
+</table>
+
+<h3>8.2 BNF and EBNF (class note 1.2)</h3>
+<p><b>BNF</b> (Backus–Naur Form) is a <b>notation</b> for writing the rules of a CFG. <b>CFG is the grammar; BNF is a way to write it.</b></p>
+<p>The same grammar written with arrows:</p>
+<pre style="overflow-x:auto">E → E + T
+E → T
+T → T * F
+T → F
+F → (E)
+F → id</pre>
+<p>and in BNF:</p>
+<pre style="overflow-x:auto">&lt;expression&gt; ::= &lt;expression&gt; + &lt;term&gt;
+               | &lt;term&gt;
+
+&lt;term&gt;       ::= &lt;term&gt; * &lt;factor&gt;
+               | &lt;factor&gt;
+
+&lt;factor&gt;     ::= ( &lt;expression&gt; )
+               | id</pre>
+<ul>
+<li><code>&lt; &gt;</code> go around a non-terminal, for example <code>&lt;term&gt;</code>.</li>
+<li><code>::=</code> means <b>"is defined as"</b>.</li>
+<li><code>|</code> means <b>"or"</b>. So a factor is an expression in parentheses, or an identifier.</li>
+</ul>
+<p><b>An if statement:</b></p>
+<pre style="overflow-x:auto">&lt;statement&gt;    ::= &lt;if-statement&gt;
+&lt;if-statement&gt; ::= if ( &lt;condition&gt; ) &lt;statement&gt;</pre>
+<p>A compiler's <b>parser</b> uses rules like these to decide whether the tokens are arranged correctly.</p>
+<p>⚠ The class example shows the Python line <code>if (age &gt;= 18):</code> next to this rule. The rule has no colon, so it matches the C style, not Python. A Python rule would need the colon.</p>
+<p><b>EBNF (Extended BNF)</b> adds symbols that make grammar descriptions shorter.</p>
+<table>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>{ }</td><td>Repetition, zero or more times</td></tr>
+<tr><td>( )</td><td>Grouping</td></tr>
+<tr><td>|</td><td>Alternative (or)</td></tr>
+</table>
+<p>⚠ Not in the class note: EBNF also commonly uses [ ] for an optional part (source: the EBNF standard ISO/IEC 14977).</p>
+<p>Three BNF choices for a declaration:</p>
+<pre style="overflow-x:auto">&lt;declaration&gt; ::= int &lt;identifier&gt; ;
+                | float &lt;identifier&gt; ;
+                | char &lt;identifier&gt; ;</pre>
+<p>become one EBNF line:</p>
+<pre style="overflow-x:auto">&lt;declaration&gt; ::= ("int" | "float" | "char") &lt;identifier&gt; ";"</pre>
+<p>Repetition:</p>
+<pre style="overflow-x:auto">&lt;identifier-list&gt; ::= &lt;identifier&gt; { "," &lt;identifier&gt; }</pre>
+<p>This gives <code>a</code>, <code>a, b</code>, <code>a, b, c</code> and so on.</p>
+
+<h3>8.3 Derivation and parse trees (class note 1.3)</h3>
+<ul>
+<li><b>CFG and BNF describe the rules.</b> A <b>parse tree shows the rules applied to one particular input</b>.</li>
+<li>Applying the production rules one by one is called a <b>derivation</b>.</li>
+<li>A <b>parse tree</b> is the tree picture of that derivation.</li>
+</ul>
+<p>Grammar:</p>
+<pre style="overflow-x:auto">Expression → Expression + Term
+Expression → Term
+Term       → id</pre>
+<p><b>Derivation of a + b</b>, starting from the start symbol:</p>
+<pre style="overflow-x:auto">Expression
+Expression + Term    (rule Expression → Expression + Term)
+Term + Term          (rule Expression → Term, on the left)
+id + id              (rule Term → id, on both)
+a + b                (the actual names)</pre>
+<p><b>Parse tree of a + b:</b></p>
+<pre style="overflow-x:auto">Expression
+├── Expression
+│   └── Term
+│       └── id (a)
+├── +
+└── Term
+    └── id (b)</pre>
+<p>⚠ The drawing in the class note leaves out the <b>Term</b> under the left Expression. Draw it: the rule Expression → Term was used there.</p>
+<ul>
+<li><b>Root node:</b> the start symbol, Expression.</li>
+<li><b>Internal nodes:</b> grammar parts such as Expression and Term.</li>
+<li><b>Leaf nodes:</b> terminals such as id and +.</li>
+<li>Reading the leaves <b>from left to right</b> gives a + b.</li>
+</ul>
+`,
+  quiz: [
+    { id: "p8q01", q: "Which problem does a context-free grammar help a computer solve?", o: ["Checking that a statement has a valid structure", "Checking that a program gives the right answer", "Making a program use less memory while it runs", "Translating the comments into another language"], a: 0, why: "A grammar says how valid expressions can be formed.", w: 2 },
+    { id: "p8q02", q: "A context-free grammar is", o: ["a collection of production rules for forming strings", "a list of every program written in one language", "a table of the memory used by each variable", "a program that corrects spelling in source code"], a: 0, why: "It is a collection of production rules that defines how strings or sentences can be generated.", w: 2 },
+    { id: "p8q03", q: "In a production rule such as E → id, the arrow means", o: ["can be replaced by", "is equal in value to", "is stored inside", "must come after"], a: 0, why: "→ means 'can be replaced by' or 'can be expanded into'.", w: 2 },
+    { id: "p8q04", q: "In G = (V, T, P, S), what does P stand for?", o: ["The set of production rules", "The parse tree of one string", "The program being checked", "The punctuation marks used"], a: 0, why: "P is the set of production rules.", w: 2 },
+    { id: "p8q05", q: "In G = (V, T, P, S), the letter S is", o: ["the symbol where a derivation begins", "the set of symbols in the final string", "the symbol written last in a derivation", "the sign that separates two rules"], a: 0, why: "S is the start symbol.", w: 2 },
+    { id: "p8q06", q: "A grammar has the rules E → E + E, E → (E) and E → id. Which of these is a terminal?", o: ["id", "E", "→", "Expression"], a: 0, why: "Terminals are the actual symbols of the final expression: id, +, ( and ).", w: 2 },
+    { id: "p8q07", q: "A grammar has Sentence → NounPhrase VerbPhrase, Article → The | A, Noun → Student | Book and Verb → Reads. Which is a non-terminal?", o: ["Article", "Student", "Reads", "Book"], a: 0, why: "Article can be expanded further, so it is a non-terminal.", w: 2 },
+    { id: "p8q08", q: "Which of these statements is syntactically invalid?", o: ["a = + * 10", "a = 10 + 20", "a = (10 + 20) * 5", "a = 5 * (2 + 3)"], a: 0, why: "The operators and operands in a = + * 10 do not follow the rules of an arithmetic expression.", w: 2 },
+    { id: "p8q09", q: "The rules are E → E + E and E → id. You start with E and write E + E. What comes after replacing both E symbols?", o: ["id + id", "E * E", "(E + E)", "id = id"], a: 0, why: "Each E is replaced by id using E → id.", w: 2 },
+    { id: "p8q10", q: "What is BNF (Backus–Naur Form)?", o: ["A notation for writing the rules of a grammar", "A tree that shows how one input was formed", "A programming language for writing compilers", "A tool that runs a program one line at a time"], a: 0, why: "BNF is a formal notation for the production rules of a context-free grammar.", w: 2 },
+    { id: "p8q11", q: "How are CFG and BNF related?", o: ["CFG is the grammar; BNF is a way to write it", "BNF is the grammar; CFG is a way to draw it", "They are two separate programming languages", "CFG is for English; BNF is only for numbers"], a: 0, why: "CFG is the formal grammar; BNF is a notation used to write its rules.", w: 2 },
+    { id: "p8q12", q: "In BNF, the symbol ::= means", o: ["is defined as", "is equal to", "is repeated", "is not"], a: 0, why: "::= means 'is defined as'.", w: 2 },
+    { id: "p8q13", q: "In BNF, the symbol | means", o: ["or", "and", "repeat", "end of rule"], a: 0, why: "| separates alternatives: it means 'or'.", w: 2 },
+    { id: "p8q14", q: "<factor> ::= ( <expression> ) | id. What can a factor be?", o: ["An expression in parentheses, or an identifier", "An expression followed by one identifier", "Only an identifier with nothing around it", "Only an expression written without parentheses"], a: 0, why: "The two alternatives are ( <expression> ) and id.", w: 2 },
+    { id: "p8q15", q: "What does EBNF add to BNF?", o: ["Extra symbols that make rules shorter to write", "A way to run the grammar as a program", "A drawing of every step of a derivation", "A rule that bans all non-terminals"], a: 0, why: "EBNF introduces additional symbols to make grammar descriptions more concise.", w: 2 },
+    { id: "p8q16", q: "In EBNF, curly braces { } mean", o: ["zero or more times", "exactly one time", "one of two choices", "a comment for the reader"], a: 0, why: "{ } shows repetition, zero or more times.", w: 2 },
+    { id: "p8q17", q: "In EBNF, what are round brackets ( ) used for?", o: ["Grouping", "Repetition", "Definition", "Comments"], a: 0, why: "( ) groups parts of a rule together.", w: 2 },
+    { id: "p8q18", q: "<identifier-list> ::= <identifier> { \",\" <identifier> }. Which of these can this rule NOT produce?", o: ["a,", "a", "a, b", "a, b, c"], a: 0, why: "Inside { } the comma always comes together with another identifier.", w: 3 },
+    { id: "p8q19", q: "<declaration> ::= (\"int\" | \"float\" | \"char\") <identifier> \";\". Which line fits this rule?", o: ["float b;", "int float a;", "double d;", "char c"], a: 0, why: "One type from the group, then an identifier, then a semicolon.", w: 3 },
+    { id: "p8q20", q: "In grammar theory, what is a derivation?", o: ["Applying production rules one by one to reach a string", "Writing the same grammar a second time in BNF", "Running a program to see what output it prints", "Removing every non-terminal rule from a grammar"], a: 0, why: "The sequence of rule applications is called a derivation.", w: 2 },
+    { id: "p8q21", q: "A parse tree is", o: ["a tree picture of how the rules form one input", "a list of all the rules of one language", "a table of the variables in one program", "a folder layout that stores source files"], a: 0, why: "It is the visual representation of a derivation.", w: 2 },
+    { id: "p8q22", q: "What is the main difference between a grammar and a parse tree?", o: ["The grammar gives rules; the tree applies them to one input", "The grammar applies rules to one input; the tree lists all rules", "The grammar is for sentences; the tree is only for numbers", "The grammar is written by the parser; the tree by the user"], a: 0, why: "CFG and BNF describe the rules; a parse tree shows them applied to a particular input.", w: 2 },
+    { id: "p8q23", q: "In a parse tree, the root node is", o: ["the start symbol", "the first letter of the input", "the operator sign", "the rule used last"], a: 0, why: "The tree starts from the start symbol, for example Expression.", w: 2 },
+    { id: "p8q24", q: "The leaf nodes of a parse tree are", o: ["terminals", "non-terminals", "production rules", "start symbols"], a: 0, why: "Leaves are terminals such as id and +.", w: 2 },
+    { id: "p8q25", q: "Reading the leaves of a parse tree from left to right gives", o: ["the input string", "the list of rules", "the grammar in BNF", "the start symbol"], a: 0, why: "For the tree of a + b, the leaves read a + b.", w: 2 },
+    { id: "p8q26", q: "The rules are Expression → Expression + Term, Expression → Term and Term → id. Which rule comes first when deriving a + b?", o: ["Expression → Expression + Term", "Expression → Term", "Term → id", "Expression → Term + Expression"], a: 0, why: "We need a + in the result, and only this rule creates it.", w: 3 },
+    { id: "p8q27", q: "The rules are Expression → Expression + Term, Expression → Term and Term → id. In the parse tree of a + b, what is directly under the left Expression?", o: ["Term", "id", "+", "Expression"], a: 0, why: "The rule Expression → Term is used there, and then Term → id.", w: 3 },
+    { id: "p8q28", q: "In a derivation you have Expression + Term. You apply Expression → Term to the left part. What do you have now?", o: ["Term + Term", "Expression + id", "id + Term", "Term + Expression"], a: 0, why: "Only the left Expression changes into Term.", w: 2 }
+  ],
+  exam: [
+    { id: "p8e01", type: "brief", q: "What is a context-free grammar?", pts: ["A collection of production rules (1)", "that defines how strings or sentences can be generated from a given set of symbols (1)"] },
+    { id: "p8e02", type: "brief", q: "What is the difference between a terminal and a non-terminal? Give one example of each.", pts: ["A terminal is an actual symbol that appears in the final expression, for example + or id (1)", "A non-terminal is a variable for a grammar structure that can be expanded, for example E (1)"] },
+    { id: "p8e03", type: "brief", q: "What do the symbols ::= and | mean in BNF?", pts: ["::= means is defined as (1)", "| means or: it separates the alternatives (1)"] },
+    { id: "p8e04", type: "brief", q: "What is a derivation?", pts: ["Applying the production rules one by one, starting from the start symbol (1)", "until the required string is produced, for example Expression to a + b (1)"] },
+    { id: "p8e05", type: "brief", q: "How is a parse tree different from a context-free grammar?", pts: ["A grammar, written as CFG or BNF, describes the rules (1)", "A parse tree shows those rules applied to one particular input (1)"] },
+    { id: "p8e06", type: "short", q: "Define a context-free grammar, explain its four parts, and write the rules of a grammar for arithmetic expressions.", pts: ["A collection of production rules that defines how strings are generated from a set of symbols (1)", "V: non-terminals, the variables for grammar structures (1)", "T: terminals, the actual symbols of the final expression (1)", "P: production rules, which say how non-terminals are expanded (1)", "S: start symbol, where the derivation begins (1)", "Rules, for example: E → E + E, E → E * E, E → (E), E → id; the E, T, F rules are also correct (2)"] },
+    { id: "p8e07", type: "short", q: "What is BNF? How is it related to CFG? Say what ::= and | mean, and write the expression, term and factor grammar in BNF.", pts: ["BNF (Backus–Naur Form) is a notation for writing grammar rules (1)", "CFG is the formal grammar and BNF is a way to write its rules (1)", "::= means is defined as (1)", "| means or (1)", "<expression> ::= <expression> + <term> | <term> (1)", "<term> ::= <term> * <factor> | <factor> (1)", "<factor> ::= ( <expression> ) | id (1)"] },
+    { id: "p8e08", type: "short", q: "What is EBNF? Explain its symbols with examples.", pts: ["EBNF (Extended BNF) adds symbols that make grammar descriptions shorter (1)", "{ } means repetition, zero or more times (1)", "( ) means grouping (1)", "| means alternative (1)", "Example of grouping: <declaration> ::= (\"int\" | \"float\" | \"char\") <identifier> \";\" (1)", "Example of repetition: <identifier-list> ::= <identifier> { \",\" <identifier> } (1)", "The list rule gives a, or a, b, or a, b, c and so on (1)"] },
+    { id: "p8e09", type: "short", q: "Given Expression → Expression + Term, Expression → Term and Term → id, derive a + b and draw its parse tree.", pts: ["Start with Expression, then Expression + Term (1)", "Expand the left Expression: Term + Term (1)", "Apply Term → id to both, giving id + id, that is a + b (1)", "Tree: root Expression with three children, Expression, + and Term (1)", "The left Expression has the child Term, and that Term has id for a (1)", "The right Term has id for b (1)", "The leaves read from left to right give a + b (1)"] },
+    { id: "p8e10", type: "long", q: "Explain how the syntax of a programming language is described. Cover context-free grammar, BNF, derivation and parse trees with examples.", pts: ["Why: a computer must know whether a statement has a valid structure; a = 10 + 20 is valid but a = + * 10 is not (2)", "Context-free grammar: a collection of production rules that defines how strings are generated (2)", "Four parts: non-terminals, terminals, production rules, start symbol (4)", "BNF: a notation for the rules; ::= is defined as, | is or; one example rule such as <factor> ::= ( <expression> ) | id (3)", "Derivation: applying the rules one by one; for a + b: Expression, Expression + Term, Term + Term, id + id (2)", "Parse tree: the tree picture of a derivation; the start symbol is the root, terminals are the leaves, and Term is under the left Expression (2)"] }
+  ]
+};
+</script>
+<script>/* Principle of Programming - Unit 8 (theory): spoken lesson, cut into 3 topics.
+   Written from the Unit 8 notes in data-prog-u8.js, which follow the class notes of 2026-12-08.
+   "say" is written to be heard; "show" is what appears on screen. Built 2026-12-08. */
+window.PROG.units[7].lesson = [
+  { topic: "8.1 Context-free grammar", tsay: "Context free grammar", say: "Hello Prabesh. This unit is theory, not Python. It follows the three notes from your class. First, a problem. How can a computer know whether a statement has the correct structure? A equals ten plus twenty is valid. A equals plus times ten is not. The symbols are in a wrong arrangement.", show: "a = 10 + 20 &nbsp; valid<br>a = + * 10 &nbsp; invalid" },
+  { say: "We need rules that say how valid expressions are formed. A context free grammar, or C F G, is a collection of production rules. The rules define how strings or sentences can be generated from a set of symbols." },
+  { say: "Here is a grammar for arithmetic. E stands for an expression. The arrow means: can be replaced by. E can become E plus E. It can become E times E. It can become E inside brackets. Or it can become i d, which means a variable name.", show: "E → E + E<br>E → E * E<br>E → (E)<br>E → id" },
+  { say: "Let us make a plus b. Start with E. Replace it with E plus E. Replace each E with i d. Then put in the names a and b.", show: "E → E + E → id + id → a + b" },
+  { say: "A grammar has four parts. V, the non terminals, which can still be expanded. T, the terminals, which are the real symbols in the final expression. P, the production rules. And S, the start symbol, where you begin.", show: "G = (V, T, P, S)" },
+  { say: "Check. Which of these is a terminal?", ask: { q: "A grammar has these two rules: E → E + E, and E → id. Which is a terminal?", o: ["id", "E", "→", "Expression"], a: 0, ok: "Yes. i d is a real symbol of the final expression.", no: "A terminal is a real symbol of the final expression. Here i d and the plus sign are terminals. E can still be expanded." } },
+
+  { topic: "8.2 BNF and EBNF", tsay: "B N F and extended B N F", say: "B N F means Backus Naur Form. It is a notation for writing grammar rules. Remember it like this: the context free grammar is the idea, and B N F is a way to write it." },
+  { say: "In B N F, non terminals, such as factor, go inside angle brackets. Two colons and an equals sign mean: is defined as. The upright bar means: or. So a factor is an expression in round brackets, or an i d.", show: "&lt;factor&gt; ::= ( &lt;expression&gt; ) | id" },
+  { say: "In B N F, the whole arithmetic grammar takes three lines, each with two choices. An expression is built from terms with plus. A term is built from factors with times. A factor is a bracketed expression or an i d.", show: "&lt;expression&gt; ::= &lt;expression&gt; + &lt;term&gt; | &lt;term&gt;<br>&lt;term&gt; ::= &lt;term&gt; * &lt;factor&gt; | &lt;factor&gt;<br>&lt;factor&gt; ::= ( &lt;expression&gt; ) | id" },
+  { say: "E B N F is extended B N F. It adds symbols to make rules shorter. Curly braces mean repeat, zero or more times. Round brackets group choices. The bar still means or.", show: "{ } repeat<br>( ) group<br>| or" },
+  { say: "Here is repetition. An identifier list is one identifier, followed by comma and identifier, as many times as you like. That gives a. Or a comma b. Or a comma b comma c.", show: "&lt;identifier-list&gt; ::= &lt;identifier&gt; { \",\" &lt;identifier&gt; }" },
+  { say: "Check. What do curly braces mean in E B N F?", ask: { q: "In EBNF, { } means", o: ["zero or more times", "exactly one time", "one of two choices", "a comment"], a: 0, ok: "Yes. Curly braces mean repetition, zero or more times.", no: "Curly braces mean repetition: the part inside can appear zero or more times." } },
+
+  { topic: "8.3 Derivation and parse trees", tsay: "Derivation and parse trees", say: "A grammar gives the rules. A parse tree shows the rules used on one particular input. When you apply the rules one by one, that is called a derivation. The tree picture of it is the parse tree." },
+  { say: "Here is a small grammar. An Expression can become Expression plus Term, or just Term. A Term can become i d. Now derive a plus b. Start with Expression. Use the first rule: Expression plus Term. Change the left Expression into Term. Now change both Terms into i d. Last, put in the names.", show: "Rules: Expression → Expression + Term | Term<br>Term → id<br><br>Expression<br>Expression + Term<br>Term + Term<br>id + id<br>a + b" },
+  { say: "Now the tree. The top is Expression. It has three children: Expression, the plus sign, and Term. Under the left Expression there is a Term, and under that Term is a. Under the right Term is b.", show: "<pre style=\"text-align:left;display:inline-block;margin:0\">Expression\n├── Expression\n│&nbsp;&nbsp;&nbsp;└── Term\n│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── id (a)\n├── +\n└── Term\n&nbsp;&nbsp;&nbsp;&nbsp;└── id (b)</pre>" },
+  { say: "A warning sign. The drawing in your class note leaves out the Term under the left Expression. Do not leave it out in the exam. Your note's own derivation uses the rule, Expression becomes Term, at that place." },
+  { say: "How to read the tree. The root is the start symbol. The inside nodes are grammar parts, such as Expression and Term. The leaves are terminals. Read the leaves from left to right and you get a plus b." },
+  { say: "Check. What are the leaves of a parse tree?", ask: { q: "The leaf nodes of a parse tree are", o: ["terminals", "non-terminals", "production rules", "start symbols"], a: 0, ok: "Yes. Leaves are terminals, such as i d and plus.", no: "The leaves are terminals, such as i d and plus. Non terminals are inside the tree." } }
+];
+</script>
 <script>/* Discrete Mathematics and Probability: placeholders for the units that are not built yet (written 2026-11-11).
    This file must be loaded AFTER every real unit file. It only fills an empty slot: a real unit file always wins.
    It keeps the unit numbers in the app correct (the app numbers units by their place in the list).
@@ -12516,6 +12929,7 @@ window.ENG.units[0] = {
 <li>thinking logically</li>
 <li>connecting ideas</li>
 </ul>
+<p>Use comprehension when you must understand a whole text well, not only find one fact, for example when you read the instructions for an assignment before you start it. (⚠ not in the college slides; source: Jeremy Harmer, How to Teach English, reading for detailed understanding)</p>
 
 <h3>1.5 Reading exercises (slides) with answers</h3>
 <p>The slides give the questions but not the answers. The answers below are worked out from each passage.</p>
@@ -13888,10 +14302,46 @@ window.PROG = window.PROG || { code: "BCSNT 6013", title: "Principle of Programm
    Practice answers do NOT count in Mastered % (Prabesh's choice). */
 window.PRACTICE = window.PRACTICE || {};
 window.PRACTICE.prog = {
+  7: [
+    { id: "pp8f01", type: "fade", t: "8.3", task: "Derive a + b. Rules: Expression → Expression + Term | Term, and Term → id.", steps: [
+      { s: "Expression", n: "Begin with the start symbol." },
+      { s: "Expression + Term", n: "Use Expression → Expression + Term." },
+      { s: "Term + Term", n: "Use Expression → Term on the left part." },
+      { s: "id + id", n: "Use Term → id on both parts." },
+      { s: "a + b", n: "Put in the actual names." }
+    ], why: "Start symbol first, then one rule at a time until only terminals are left." },
+    { id: "pp8f02", type: "fade", t: "8.3", task: "Derive a + b + c. Rules: Expression → Expression + Term | Term, and Term → id.", steps: [
+      { s: "Expression", n: "Begin with the start symbol." },
+      { s: "Expression + Term", n: "First use of Expression → Expression + Term." },
+      { s: "Expression + Term + Term", q: "Expand the left Expression with the + rule. What do you get?", o: ["Expression + Term + Term", "Term + Term", "Expression + Expression", "Term + id + Term"], a: 0, n: "The left Expression becomes Expression + Term; the rest stays." },
+      { s: "Term + Term + Term", q: "Now use Expression → Term. What do you get?", o: ["Term + Term + Term", "id + Term + Term", "Expression + Term", "Term + Term"], a: 0, n: "Only the Expression changes into Term." },
+      { s: "id + id + id", q: "Use Term → id on every Term. What do you get?", o: ["id + id + id", "id + Term + id", "a + Term + c", "id + id"], a: 0, n: "Three Terms give three id symbols." },
+      { s: "a + b + c", n: "Put in the actual names." }
+    ], why: "Use the + rule once for every + sign, then finish with Expression → Term." },
+    { id: "pp8f03", type: "fade", t: "8.1", task: "Make a + b with the rules E → E + E | E * E | (E) | id.", steps: [
+      { s: "E", n: "Begin with E." },
+      { s: "E + E", q: "Which rule gives the + sign? Write the next line.", o: ["E + E", "E * E", "(E)", "id"], a: 0, n: "Use E → E + E." },
+      { s: "id + id", q: "Replace both E symbols with E → id.", o: ["id + id", "id + E", "(id)", "a = b"], a: 0, n: "id stands for a variable name." },
+      { s: "a + b", n: "Put in the actual names." }
+    ], why: "E → E + E, then E → id twice." },
+    { id: "pp8f04", type: "fade", t: "8.3", task: "Derive a * b. Rules: E → E + T | T, T → T * F | F, F → (E) | id.", steps: [
+      { s: "E", n: "Begin with E." },
+      { s: "T", n: "There is no + sign, so use E → T." },
+      { s: "T * F", q: "Which line comes next, to get the * sign?", o: ["T * F", "E + T", "F", "(E)"], a: 0, n: "Use T → T * F." },
+      { s: "F * F", q: "Use T → F on the left part.", o: ["F * F", "T * id", "F + F", "E * F"], a: 0, n: "The left T becomes F." },
+      { s: "id * id", q: "Use F → id on both parts.", o: ["id * id", "id + id", "(E) * id", "id"], a: 0, n: "Both F symbols become id." },
+      { s: "a * b", n: "Put in the actual names." }
+    ], why: "E → T, T → T * F, T → F, then F → id twice." },
+    { id: "pp8f05", type: "fade", t: "8.2", task: "Write the arithmetic grammar in BNF.", steps: [
+      { s: "<expression> ::= <expression> + <term> | <term>", n: "An expression is built with +, or is just a term." },
+      { s: "<term> ::= <term> * <factor> | <factor>", q: "<term> ::= ?", o: ["<term> * <factor> | <factor>", "<term> + <factor> | <factor>", "<factor> * <expression>", "( <expression> ) | id"], a: 0, n: "A term is built with *, or is just a factor." },
+      { s: "<factor> ::= ( <expression> ) | id", q: "<factor> ::= ?", o: ["( <expression> ) | id", "<term> | id", "id * id", "<factor> + id"], a: 0, n: "A factor is an expression in parentheses, or an identifier." }
+    ], why: "::= means is defined as, and | means or." }
+  ],
   0: [
-    { id: "pp1o01", type: "out", t: "1.4", code: "print('Hello', 'BCS')", o: ["Hello BCS", "HelloBCS", "Hello,BCS", "'Hello' 'BCS'"], a: 0, why: "print puts one space between its items by default (sep=' '). (⚠ not in the college slides; source: docs.python.org)" },
-    { id: "pp1o02", type: "out", t: "1.4", code: "print('Hi', 'there', sep='-')", o: ["Hi-there", "Hi there", "Hi - there", "Hi-there-"], a: 0, why: "sep sets what goes BETWEEN the items. Here it is a dash, with no spaces. (⚠ not in the college slides; source: docs.python.org)" },
-    { id: "pp1o03", type: "out", t: "1.4", code: "print('A', end=' ')\nprint('B')", o: ["A B", "A\nB", "AB", "A end B"], a: 0, why: "end sets what print adds at the end. Normally it is a new line; here it is a space, so B appears on the same line. (⚠ not in the college slides; source: docs.python.org)" },
+    { id: "pp1o01", type: "out", t: "1.4", code: "print('Hello', 'BCS')", o: ["Hello BCS", "HelloBCS", "Hello,BCS", "'Hello' 'BCS'"], a: 0, why: "print puts one space between its items by default (sep=' '). (College slides: the help screen of print.)" },
+    { id: "pp1o02", type: "out", t: "1.4", code: "print('Hi', 'there', sep='-')", o: ["Hi-there", "Hi there", "Hi - there", "Hi-there-"], a: 0, why: "sep sets what goes BETWEEN the items. Here it is a dash, with no spaces. (College slides: the help screen of print.)" },
+    { id: "pp1o03", type: "out", t: "1.4", code: "print('A', end=' ')\nprint('B')", o: ["A B", "A\nB", "AB", "A end B"], a: 0, why: "end sets what print adds at the end. Normally it is a new line; here it is a space, so B appears on the same line. (College slides: the help screen of print.)" },
     { id: "pp1o04", type: "out", t: "1.4", code: "# print('one')\nprint('two')", o: ["two", "one\ntwo", "one", "Nothing is printed"], a: 0, why: "A line that starts with # is a comment. Python ignores it, so only 'two' is printed." },
     { id: "pp1o05", type: "out", t: "1.4", code: "print(type(5))\nprint(type('5'))", o: ["<class 'int'>\n<class 'str'>", "<class 'int'>\n<class 'int'>", "int\nstr", "5\n5"], a: 0, why: "type() tells you the data type. 5 is an int; '5' in quotes is a str (string). (⚠ not in the college slides; source: docs.python.org)" },
     { id: "pp1o06", type: "out", t: "1.4", code: "print(len('Python'))", o: ["6", "5", "7", "Python"], a: 0, why: "len() counts the characters: P-y-t-h-o-n = 6. (⚠ not in the college slides; source: docs.python.org)" },
@@ -13955,10 +14405,10 @@ window.PRACTICE.prog = {
     { id: "pp4p02", type: "order", t: "4.3", task: "Write bigger(a, b) that returns the larger number, and print bigger(9, 2).", lines: ["def bigger(a, b):", "    if a > b:", "        return a", "    return b", "print(bigger(9, 2))"], out: "9", why: "If a > b we return a at once; otherwise the function goes on to return b." }
   ],
   4: [
-    { id: "pp5o01", type: "out", t: "5.1", code: "a = [10, 20, 30, 40]\nprint(a[1], a[-1])", o: ["20 40", "10 40", "20 30", "10 30"], a: 0, why: "Indexing starts at 0, so a[1] is the SECOND item, 20. a[-1] is the last item, 40." },
-    { id: "pp5o02", type: "out", t: "5.1", code: "a = [10, 20, 30, 40]\nprint(a[1:3])", o: ["[20, 30]", "[20, 30, 40]", "[10, 20, 30]", "[10, 20]"], a: 0, why: "A slice a[1:3] takes index 1 up to, but not including, index 3: 20 and 30." },
+    { id: "pp5o01", type: "out", t: "5.4", code: "a = [10, 20, 30, 40]\nprint(a[1], a[-1])", o: ["20 40", "10 40", "20 30", "10 30"], a: 0, why: "Indexing starts at 0, so a[1] is the SECOND item, 20. a[-1] is the last item, 40." },
+    { id: "pp5o02", type: "out", t: "5.4", code: "a = [10, 20, 30, 40]\nprint(a[1:3])", o: ["[20, 30]", "[20, 30, 40]", "[10, 20, 30]", "[10, 20]"], a: 0, why: "A slice a[1:3] takes index 1 up to, but not including, index 3: 20 and 30." },
     { id: "pp5o03", type: "out", t: "5.3", code: "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)", o: ["[1, 2, 3, 4]", "[1, 2, 3]", "[4]", "None"], a: 0, why: "b = a does NOT copy the list; both names point to the same list. Changing b changes a too." },
-    { id: "pp5o04", type: "out", t: "5.3", code: "a = [1, 2, 3]\nb = a.copy()\nb.append(4)\nprint(a)", o: ["[1, 2, 3]", "[1, 2, 3, 4]", "[4]", "None"], a: 0, why: "copy() (or list(a), as in the notes) makes a new list, so changing b leaves a as it was." },
+    { id: "pp5o04", type: "out", t: "5.3", code: "a = [1, 2, 3]\nb = list(a)\nb.append(4)\nprint(a)", o: ["[1, 2, 3]", "[1, 2, 3, 4]", "[4]", "None"], a: 0, why: "list(a) makes a new list, so changing b leaves a as it was." },
     { id: "pp5o05", type: "out", t: "5.1", code: "a = [3, 1, 2]\nprint(a.sort())", o: ["None", "[1, 2, 3]", "[3, 1, 2]", "Error (TypeError)"], a: 0, why: "sort() sorts the list in place and returns None. Print a on the next line, or use sorted(a), to see [1, 2, 3]. (⚠ not in the college slides; source: docs.python.org)" },
     { id: "pp5o06", type: "out", t: "5.3", code: "print([x * x for x in range(1, 5)])", o: ["[1, 4, 9, 16]", "[1, 4, 9, 16, 25]", "[0, 1, 4, 9]", "[2, 4, 6, 8]"], a: 0, why: "The comprehension squares each x in 1, 2, 3, 4." },
     { id: "pp5o07", type: "out", t: "5.3", code: "m = [[1, 2], [3, 4]]\nprint(m[1][0])", o: ["3", "2", "1", "4"], a: 0, why: "m[1] is the second inner list [3, 4]; [0] is its first item, 3." },
@@ -13969,7 +14419,7 @@ window.PRACTICE.prog = {
     { id: "pp5o12", type: "out", t: "5.5", code: "for k, v in {'a': 1, 'b': 2}.items():\n    print(k, v)", o: ["a 1\nb 2", "a b\n1 2", "('a', 1)\n('b', 2)", "1\n2"], a: 0, why: "items() gives (key, value) pairs; the loop unpacks each pair into k and v." },
     { id: "pp5o13", type: "out", t: "5.6", code: "print(set([1, 2, 2, 3, 3, 3]))", o: ["{1, 2, 3}", "{1, 2, 2, 3, 3, 3}", "[1, 2, 3]", "{3}"], a: 0, why: "A set keeps only one copy of each value." },
     { id: "pp5o14", type: "out", t: "5.6", code: "s1 = {1, 2, 3}\ns2 = {2, 3, 4}\nprint(s1 & s2, s1 | s2)", o: ["{2, 3} {1, 2, 3, 4}", "{1, 2, 3, 4} {2, 3}", "{1, 4} {2, 3}", "{2, 3} {1, 4}"], a: 0, why: "& is intersection (in both): {2, 3}. | is union (in either): {1, 2, 3, 4}." },
-    { id: "pp5o15", type: "out", t: "5.1", code: "print('ab' in ['abc', 'd'])", o: ["False", "True", "Error (TypeError)", "'abc'"], a: 0, why: "in on a list checks for an EQUAL item. 'ab' is not an item of the list ('abc' is a different string)." },
+    { id: "pp5o15", type: "out", t: "5.4", code: "print('ab' in ['abc', 'd'])", o: ["False", "True", "Error (TypeError)", "'abc'"], a: 0, why: "in on a list checks for an EQUAL item. 'ab' is not an item of the list ('abc' is a different string)." },
     { id: "pp5o16", type: "out", t: "5.6", code: "f = frozenset([1, 2])\nf.add(3)\nprint(f)", err: "AttributeError", o: ["Error (AttributeError)", "frozenset({1, 2, 3})", "{1, 2, 3}", "frozenset({1, 2})"], a: 0, why: "A frozenset cannot be changed, so it has no add method: AttributeError." },
     { id: "pp5p01", type: "order", ok: [[1,0,2,3,4]], t: "5.5", task: "Count how many times each word appears and print the dictionary.", lines: ["words = ['a', 'b', 'a']", "count = {}", "for w in words:", "    count[w] = count.get(w, 0) + 1", "print(count)"], out: "{'a': 2, 'b': 1}", why: "Make the list and an empty dict first; inside the loop get(w, 0) gives 0 the first time a word is seen. (⚠ not in the college slides; source: docs.python.org)" },
     { id: "pp5p02", type: "order", ok: [[0,2,1,3,4,5,6],[1,0,2,3,4,5,6],[1,2,0,3,4,5,6],[2,0,1,3,4,5,6],[2,1,0,3,4,5,6]], t: "5.2", task: "Add the items of a list with a while loop and print 12.", lines: ["nums = [4, 7, 1]", "i = 0", "total = 0", "while i < len(nums):", "    total += nums[i]", "    i += 1", "print(total)"], out: "12", why: "Add the item at i FIRST, then move i on. The other way round skips nums[0], and at the end nums[3] does not exist (IndexError)." }
@@ -14866,6 +15316,105 @@ window.QWHYNOT = window.QWHYNOT || {};
   "u4q125": {"0": "Public addresses are GUAs; a multicast group does not give one.", "1": "The default gateway is the router's address, not a multicast group.", "3": "Solicited-node addresses work on the local link; they are not about global routing."},
   "u4q126": {"0": "16 is the number of subnet ID bits, not subnets.", "1": "256 would need only an 8-bit subnet ID.", "3": "ffff is 65,535, but counting from 0000 gives 65,536 subnets."},
   "u4q127": {"0": "The global routing prefix stays the same for all subnets.", "2": "The interface ID is the host part inside each subnet.", "3": "2001 is part of the global routing prefix, which never changes."},
+  "u1q137": {"0": "A reserved channel set up first describes circuit switching.", "2": "Connectionless packet switching does not reserve a channel for any user.", "3": "Packet switching does cut data into pieces, called packets."},
+  "u1q138": {"0": "Senders do not deliberately send the last packet first.", "1": "Packet switching has no reserved channel, and a circuit keeps data in order.", "2": "Routers forward packets separately. They do not merge them into one block."},
+  "u1q139": {"1": "Web pages travel over the internet as packets.", "2": "VoIP cuts the voice into packets, so it uses packet switching.", "3": "Email travels over the internet, which is packet switched."},
+  "u1q140": {"0": "Address length does not keep data in order, and a circuit needs no per-packet addresses.", "1": "A circuit does not depend on routers sorting queued packets.", "3": "Nothing is requested twice just to keep a circuit in order."},
+  "u1q141": {"1": "Changing delay from router queues is typical of packet switching.", "2": "A circuit keeps one path. Bits do not need new paths.", "3": "The circuit path is fixed for the call, not chosen again each second."},
+  "u1q142": {"0": "Cable length affects propagation delay, not which link limits throughput.", "2": "The first link is the bottleneck only if it limits the rate most.", "3": "The fastest link is the least likely to limit throughput."},
+  "u1q143": {"0": "The client link allows 1 Mbps, but the core share is even smaller.", "1": "The server link is not the smallest rate on this path.", "2": "5 Mbps is the whole core link, which 10 downloads must share."},
+  "u1q144": {"0": "Layer 3 devices such as routers read IP addresses. A hub reads none.", "1": "Layer 4 deals with ports and segments, which a hub never reads.", "3": "A hub does not understand applications or their data."},
+  "u1q145": {"1": "Repeating out of every other port is what a hub does.", "2": "A switch forwards frames. It does not turn them into application messages.", "3": "A LAN switch forwards by MAC address, not by transport port numbers."},
+  "u1q146": {"0": "A provider that small is nowhere near the top of the ISP hierarchy.", "1": "Registering domain names is not what makes a network an ISP tier.", "2": "A home router is a user's device, not an internet provider."},
+  "u1q147": {"0": "A private content network does not block users from other websites.", "2": "These networks still use packet switching, not telephone circuits.", "3": "Their servers still need IP addresses to be reached."},
+  "u1q148": {"0": "Peering is a traffic link, not a purchase of equipment.", "1": "Peering does not give users of two ISPs one shared address.", "3": "Paying a bigger ISP to carry your traffic is called transit, not peering."},
+  "u1q149": {"1": "The problem was the lack of a shared standard.", "2": "Computers of that time could store data. The trouble was communication rules.", "3": "The web did not exist yet, and cables are not limited to web pages."},
+  "u2q64": {"0": "One central data centre is the opposite of spreading servers close to users.", "2": "A CDN keeps its own copies on its servers.", "3": "The word deep refers to network location, not folders."},
+  "u2q65": {"0": "Email passwords have nothing to do with a video manifest.", "1": "A player does not need router MAC addresses to fetch video.", "2": "The manifest describes the video files, not other viewers."},
+  "u2q66": {"0": "A server can send any kind of file, including video.", "1": "Using one server does not stop DNS from working.", "3": "The number of servers does not control the user's screen size."},
+  "u2q67": {"1": "DNSKEY holds the public key used to check signatures.", "2": "DS holds a hash of a child zone's key.", "3": "MX names the mail server of a domain."},
+  "u2q68": {"0": "The private key is never published in DNS.", "2": "IPv6 addresses are held in AAAA records.", "3": "DNSSEC does not keep a list of allowed users."},
+  "u2q69": {"0": "DNSSEC signs data. It does not encrypt queries.", "1": "DS records do not store any mail.", "2": "DNS does not map names to MAC addresses, and DS does not either."},
+  "u2q70": {"0": "An index records locations. It does not change file sizes.", "1": "Peers can still upload to each other when an index is used.", "3": "A central index does not force peers to store every file."},
+  "u2q71": {"1": "A DHT has no central server for lookups.", "2": "DNS root servers do not answer DHT lookups.", "3": "Web caches are not part of a DHT lookup."},
+  "u2q72": {"0": "Joining moves only a small part of the data.", "2": "The new peer gets only its share, not all keys.", "3": "A DHT works without a central server in charge."},
+  "u2q73": {"0": "Root servers belong to DNS, not to a blockchain.", "1": "A tracker is the BitTorrent peer list, not a block.", "3": "Cookies belong to the web and are not blocks."},
+  "u2q74": {"1": "One user's password does not control what the network agrees on.", "2": "A faster router gives no control over consensus.", "3": "Anyone with a copy of the chain has the genesis block."},
+  "u2q75": {"0": "A smart contract is computer code, not a scanned paper.", "2": "It is not a password shared by miners.", "3": "A blockchain has no single owning server that charges this fee."},
+  "u3q68": {"0": "The UDP header is 8 bytes, smaller than the TCP header.", "1": "UDP reserves no circuit.", "3": "UDP itself does not retransmit lost packets."},
+  "u3q69": {"0": "Half would be right if sharing were per app, but it is per connection.", "2": "One quarter is the share of app A.", "3": "There are four connections in total, not three equal apps."},
+  "u3q70": {"0": "Many apps, such as browsers, use several connections without being blocked.", "1": "There is no such rule for UDP apps.", "2": "The internet is packet switched and reserves no equal circuits."},
+  "u4q128": {"1": "An idle link with nothing arriving leaves nothing to queue.", "2": "With no incoming traffic there are no packets to wait.", "3": "Delivered packets are no longer waiting in the router."},
+  "u4q129": {"0": "A router does not return the packet itself under tail drop.", "1": "A data packet never replaces the routing table.", "3": "Tail drop gives the new packet no priority at all."},
+  "u4q130": {"0": "FCFS ignores packet size.", "1": "Sending the last arrival first is the opposite of FCFS.", "2": "FCFS does not look at port numbers."},
+  "u4q131": {"0": "Weights do not change IP addresses.", "2": "A larger weight gives more service, not less.", "3": "Fair queueing still serves the other classes, so none is blocked forever."},
+  "u5q100": {"0": "About 4,000 is the limit of ordinary 802.1Q VLANs, which VXLAN goes far beyond.", "2": "65,536 comes from 16 bits; the VXLAN identifier has 24 bits.", "3": "256 comes from only 8 bits, far smaller than the 24-bit VXLAN identifier."},
+  "u5q101": {"0": "The VNI is only an identifying number; it does not encrypt anything.", "1": "Root bridge election belongs to Spanning Tree Protocol and uses the bridge ID.", "3": "MAC addresses belong to network cards; the VNI numbers a virtual network."},
+  "u5q102": {"1": "Handing out IP addresses is the job of DHCP, not a VTEP.", "2": "Blocking redundant links is what Spanning Tree Protocol does.", "3": "Translating names into addresses is the job of DNS."},
+  "u5q103": {"0": "VXLAN works over the existing cables and does not change their speed or length.", "1": "VLAN hosts already have MAC and IP addresses; nothing there is missing.", "2": "VXLAN is not a wireless security method; it builds virtual networks."},
+  "u5q104": {"0": "That describes a programmable chip; a fixed-function chip cannot be redefined this way.", "2": "Switch chips of both kinds are used in ordinary wired networks.", "3": "Fixed chips do read headers, but only for the protocols built into them."},
+  "u5q105": {"0": "Choosing the output port is an action applied after the headers have been parsed.", "1": "Compiling is done by the P4 compiler, not by the parser inside the program.", "3": "The parser only reads headers; it does not encrypt the payload."},
+  "u5q106": {"1": "A match-action table works on packets, not on user logins.", "2": "It does not measure signals; it decides what to do with packets.", "3": "Names and addresses are kept by DNS, not by match-action tables."},
+  "u5q107": {"0": "A style sheet only describes how web pages look; it cannot run P4.", "1": "A passive cable only carries signals and processes no packets.", "2": "An address book is stored data, not something that processes packets."},
+  "u6q100": {"0": "WPA2 came after WEP and WPA, and uses the much stronger AES encryption.", "1": "WPA3 is the newest of these standards, not the first one.", "3": "WPA came after WEP, as an interim fix for its weaknesses."},
+  "u6q101": {"1": "SAE is the handshake used by WPA3-Personal, a much later standard.", "2": "CCMP is the AES-based protocol that came with WPA2.", "3": "OWE encrypts open networks and arrived alongside WPA3."},
+  "u6q102": {"0": "Mixed mode still needs security; joining without a password is an open network.", "2": "A security mode does not double speed; it decides how clients are protected.", "3": "Hiding the network name is a separate SSID broadcast setting."},
+  "u6q103": {"0": "WPA3 is a security standard; it does not change radio range.", "1": "RC4 belongs to old WEP and is not used again in WPA3.", "2": "WPA3-Personal still uses a password, but protects it better."},
+  "u5q108": {"0": "A segment is the transport-layer unit, such as a TCP segment.", "2": "A message is the application-layer unit.", "3": "Bits are what the physical layer sends; the link-layer packet is a frame."},
+  "u5q109": {"0": "A browser is an application-layer program, far above the link layer.", "1": "A DNS server translates names; it is not where a host builds frames.", "3": "A keyboard controller handles typing, not network frames."},
+  "u5q110": {"1": "Choosing routes across networks is the work of the network layer.", "2": "Name translation is done by DNS at the application layer.", "3": "Displaying pages is the job of the browser, an application."},
+  "u5q111": {"0": "IP addresses sit inside the packet in the data field, not in the preamble.", "1": "Application data travels in the data field of the frame.", "2": "The preamble holds only a fixed bit pattern, no VLAN list."},
+  "u5q112": {"1": "A switch chooses the port from the destination MAC address and its table.", "2": "An Ethernet frame does not count the routers it has passed.", "3": "Frames carry MAC addresses, not user account names."},
+  "u5q113": {"0": "Finding the next router is done with routing tables and ARP.", "2": "A CRC only checks for errors; it gives no secrecy.", "3": "Switches learn from the source MAC address, not from the CRC."},
+  "u5q114": {"0": "Automatic IP addressing is the job of DHCP.", "1": "Joining cables into one logical link is EtherChannel.", "3": "Routing between ISPs is done by BGP at the network layer."},
+  "u5q115": {"1": "RSTP still elects a root bridge.", "2": "RSTP still prevents loops by keeping some ports from forwarding.", "3": "RSTP is a layer-2 protocol that runs on switches."},
+  "u5q116": {"0": "The number of attached devices plays no part in choosing the root port.", "2": "A blocked port does not forward; the root port forwards towards the root.", "3": "Path cost is compared first; a high port number gives no preference."},
+  "u5q117": {"0": "A top-of-rack switch connects the servers inside one rack.", "1": "A network card connects only its own server to the network.", "2": "A power unit supplies electricity and carries no Internet traffic."},
+  "u5q118": {"1": "Domain names are given through DNS and do not depend on paths.", "2": "The paths run through switches, so switches are still needed.", "3": "Sending everything twice would waste capacity instead of adding it."},
+  "u5q119": {"0": "Keyboard and monitor cables are for managing a machine, not linking racks.", "2": "A hard disk stores data; it does not connect racks.", "3": "Data centre racks are linked by wired switches, not one radio channel."},
+  "u5q120": {"0": "Traffic between outside users and servers is called north-south traffic.", "1": "That is an access link outside the data centre.", "3": "East-west is traffic between servers, not satellites."},
+  "u5q121": {"1": "Spine-leaf uses two switch layers, and hubs would only slow it down.", "2": "A longer cable adds no capacity between leaf switches.", "3": "A domain name has no effect on network bandwidth."},
+  "u5q122": {"0": "A three-tier network does connect servers; the problem is how traffic flows.", "2": "The three-tier design is a wired switch hierarchy, not a wireless one.", "3": "Many equal paths are a strength of spine-leaf, not the three-tier problem."},
+  "u6q104": {"0": "An SSID is just a network name and holds no reliable location.", "1": "A rogue access point will not give away its password, and a password shows no position anyway.", "3": "The length of a name says nothing about where a device is."},
+  "u6q105": {"1": "Scanning only listens; it does not change any password.", "2": "Listening on a channel does not block the clients using it.", "3": "Scanning cannot change the type of network."},
+  "u6q106": {"0": "A sudden flood of traffic is something the sensors can see.", "2": "Jamming produces strong radio noise that sensors can detect.", "3": "A new access point transmits signals, so it can be spotted."},
+  "u6q107": {"0": "Inter-cell handoff moves the call from one cell to a different cell.", "1": "Frequency reuse means using the same frequencies again in distant cells.", "2": "Registration tells a network a device is present; it is not this channel change."},
+  "u6q108": {"1": "Handoff concerns the network connection, not phone sound settings.", "2": "Staying on one channel in one cell involves no handoff between cells.", "3": "SIM cards are physical identity cards and are never exchanged by handoff."},
+  "u6q109": {"0": "Switching off the screen does not change the radio connection.", "2": "Saving a contact is done inside the phone and affects no cell.", "3": "A full battery gives no reason to change cell or channel."},
+  "u3q71": {"0": "Port numbers do not change because a line is busy.", "1": "The line keeps working at speed. The problem is waiting time.", "3": "Bufferbloat is queueing delay, not damaged packets."},
+  "u3q72": {"1": "The large download is like the full carts ahead.", "2": "Bufferbloat comes from large buffers, not missing ones.", "3": "The shopper is only delayed, not thrown away."},
+  "u3q74": {"0": "A larger buffer allows longer queues and more delay.", "1": "TCP still needs its acknowledgments to work.", "2": "Downloads continue. Their queue is only managed better."},
+  "u3q75": {"0": "No queue method can raise the speed of the line itself.", "1": "It does not send extra copies of game data.", "2": "TCP keeps sending. Its queue is just controlled."},
+  "u4q132": {"1": "SMTP is used to send email.", "2": "ARP finds a MAC address for an IP address.", "3": "FTP is used to transfer files."},
+  "u4q133": {"0": "In SDN the controller supplies the rules to switches.", "2": "Packets still carry addresses, which the rules can match.", "3": "SDN does not require equal link costs."},
+  "u4q134": {"0": "Hosts do not run routing protocols with SDN switches for this.", "1": "A switch does not change the controller address.", "3": "DNS translates names. It does not build flow tables."},
+  "u6q110": {"0": "Battery level does not decide which cell serves a call.", "2": "Handoff does not depend on a fixed call time.", "3": "The other phone number has nothing to do with cells."},
+  "u6q111": {"0": "The aim of handoff is to avoid ending the call.", "1": "The call should continue while the car is moving.", "2": "Base stations stay fixed. The phone changes between them."},
+  "u8q40": {"0": "This is the reverse order.", "1": "Typing by hand is the most manual, so it comes first.", "3": "Orchestration hides more than scripts and less than intent."},
+  "u8q41": {"1": "Manual configuration means typing the commands on devices.", "2": "Packet capture only observes traffic.", "3": "Static routing needs each route typed in by a person."},
+  "u8q42": {"0": "Software scripts cannot change how far a cable carries signals.", "2": "Automation configures devices. It does not replace routers with screens.", "3": "Automation is not meant to hide traffic from managers."},
+  "u8q43": {"0": "Manual configuration still uses IP addresses normally.", "1": "Logging in does not stop a router from forwarding.", "2": "Manual configuration works on many devices, only slowly."},
+  "u8q44": {"0": "Orchestration manages devices. It does not remove them.", "1": "It reduces typing instead of bringing it back.", "3": "Orchestration does not change the type of switching."},
+  "u8q45": {"1": "No web server password is needed to choose a capture.", "2": "The routing protocol of an ISP is not selected here.", "3": "Screen size has nothing to do with capturing."},
+  "u8q46": {"0": "Wireshark cannot simply break strong encryption.", "1": "Routers do not add copies of passwords to packets.", "2": "Cables carry signals and do not store passwords."},
+  "u7q55": {"0": "10 is 2 times 5, but RSA uses a power.", "1": "32 is 2^5 before taking mod 14.", "3": "7 is a factor of 14, not the result."},
+  "u7q56": {"0": "RSA raises to a power. It does not add numbers.", "1": "The ciphertext is the base and 11 is the exponent.", "2": "The exponent is 11 and the modulus is 14."},
+  "u7q57": {"1": "The toy example does encrypt and decrypt correctly.", "2": "Real RSA moduli are far larger than 14.", "3": "The size of n does not make key and message equal."},
+  "u6q112": {"0": "That describes the hidden terminal problem.", "1": "The problem is about waiting without need, not missing addresses.", "2": "The word exposed is not about a physically uncovered antenna."},
+  "u6q113": {"0": "Sending now would cause the collision CTS tries to prevent.", "1": "Other stations do not cancel a CTS with another one.", "3": "No reconnection is needed. The station only waits."},
+  "u6q114": {"1": "A DNS server translates names into addresses.", "2": "A patch panel only terminates cables.", "3": "A repeater hub joins wired devices."},
+  "u6q115": {"0": "The SIM identifies the subscriber.", "1": "The battery only powers the phone.", "3": "The antenna carries the radio link to the phone."},
+  "u6q116": {"1": "A wireless device still needs a signal.", "2": "The home agent is still needed in Mobile IP.", "3": "Packets still travel through routers."},
+  "u6q117": {"0": "That router is the foreign agent.", "2": "That is the care-of address.", "3": "That router is the home agent."},
+  "u3q73": {"0": "A lossy channel needs far more than rdt1.0.", "2": "Bit errors are first handled by rdt2.0.", "3": "rdt1.0 uses no acknowledgments at all."},
+  "u3q76": {"1": "Port numbers choose the application, not detect damage.", "2": "The sender cannot know of errors before feedback.", "3": "Hop counts do not show whether bits changed."},
+  "u3q77": {"1": "The sender in rdt2.0 can create packets.", "2": "rdt2.0 already uses a checksum.", "3": "The channel can damage bits, so feedback is needed."},
+  "u3q78": {"0": "Routers do not resend QUIC data for the end hosts.", "2": "QUIC still uses packet switching.", "3": "QUIC works on shared, busy networks."},
+  "u4q136": {"0": "A server cannot normally offer before the discover.", "1": "The host first has to discover a server.", "3": "The offer comes before the host requests the address."},
+  "u4q137": {"0": "One address cannot sit in three different subnets here.", "1": "Interfaces are counted per link, not per direction.", "2": "Routers use IP addresses on their interfaces."},
+  "u4q139": {"0": "eBGP runs between routers of different autonomous systems.", "2": "RIP is an interior distance-vector protocol, not a form of BGP.", "3": "ARP finds MAC addresses on a local link."},
+  "u4q140": {"0": "OPEN starts the BGP session.", "1": "KEEPALIVE shows that the session is still alive.", "3": "NOTIFICATION reports an error and closes the session."},
+  "u4q141": {"1": "Hot potato routing ignores the cost outside the system.", "2": "The size of an address does not decide the exit.", "3": "How recently it was switched on is not considered."},
   "_end": {}
 });
 </script>
@@ -14877,26 +15426,26 @@ window.CNW_CLIPQ = window.CNW_CLIPQ || {};
 (function (m) { for (var k in m) window.CNW_CLIPQ[k] = m[k]; })({
   "74sEFYBBRAY@170": ["u1q01", "u1q02", "u1q36", "u1q37", "u1q92", "u1q98"],
   "k8NmM-hImBU@0": ["u1q01", "u1q06", "u1q07", "u1q08", "u1q11", "u1q38", "u1q51", "u1q96"],
-  "G7n8thqwO2c@0": ["u1q16"],
-  "G7n8thqwO2c@205": ["u1q16", "u1q17"],
+  "G7n8thqwO2c@0": ["u1q16", "u1q137", "u1q138", "u1q139"],
+  "G7n8thqwO2c@205": ["u1q16", "u1q17", "u1q140", "u1q141"],
   "f1nUcCdQJ8Y@96": ["u1q06", "u1q11", "u1q13", "u1q15", "u1q16", "u1q17", "u1q19", "u1q20", "u1q81"],
   "hm1y4LsphQQ@0": ["u1q11", "u1q12", "u1q13", "u1q14", "u1q20"],
-  "hm1y4LsphQQ@603": ["u1q09", "u1q21"],
+  "hm1y4LsphQQ@603": ["u1q09", "u1q21", "u1q142", "u1q143"],
   "IZ_PnVXtMeY@0": ["u1q24", "u1q25", "u1q26", "u1q87", "u1q88", "u1q89", "u1q90", "u1q106", "u1q123"],
   "CRdL1PcherM@207": ["u1q22", "u1q27", "u1q40", "u1q41", "u1q42", "u1q115"],
-  "CRdL1PcherM@549": ["u1q41", "u1q42"],
-  "f1nUcCdQJ8Y@862": ["u1q28", "u1q37"],
-  "CRdL1PcherM@40": ["u1q29", "u1q97"],
+  "CRdL1PcherM@549": ["u1q41", "u1q42", "u1q144", "u1q145"],
+  "f1nUcCdQJ8Y@862": ["u1q28", "u1q37", "u1q146", "u1q147", "u1q148"],
+  "CRdL1PcherM@40": ["u1q29", "u1q97", "u1q149"],
   "l4q8iuqbuiQ@0": ["u1q17", "u1q29", "u1q37"],
   "w3fMajZKrCA@0": ["u8q01", "u8q04", "u8q05"],
   "2IXP0TkwNJU@0": ["u8q02", "u8q03", "u8q05", "u8q06", "u8q08", "u8q09", "u8q10"],
-  "qTaOZrDnMzQ@0": ["u8q13", "u8q39"],
-  "Ejn7BgqJavk@190": ["u8q27"],
+  "qTaOZrDnMzQ@0": ["u8q13", "u8q39", "u8q45", "u8q46"],
+  "Ejn7BgqJavk@190": ["u8q27", "u8q40", "u8q41"],
   "DD2r52EmcCg@0": ["u8q20", "u8q26", "u8q30", "u8q31"],
-  "Ejn7BgqJavk@65": ["u8q35"],
+  "Ejn7BgqJavk@65": ["u8q35", "u8q42", "u8q43", "u8q44"],
   "rg3O48TDrnc@0": ["u7q01", "u7q02", "u7q03"],
   "dhNgcz8fEd4@0": ["u7q13", "u7q15", "u7q16", "u7q17", "u7q18", "u7q19", "u7q21", "u7q22", "u7q24"],
-  "4zahvcJ9glg@0": ["u7q19", "u7q24"],
+  "4zahvcJ9glg@0": ["u7q19", "u7q24", "u7q55", "u7q56", "u7q57"],
   "hm8s6FAc4pg@0": ["u7q19", "u7q21", "u7q22", "u7q23", "u7q24", "u7q25", "u7q26"],
   "SHEviXk8Rws@0": ["u7q04", "u7q20", "u7q29", "u7q30"],
   "j9QmMEWmcfo@0": ["u7q19", "u7q33", "u7q34"],
@@ -14906,57 +15455,57 @@ window.CNW_CLIPQ = window.CNW_CLIPQ || {};
   "abeupgK5z48@578": ["u2q04", "u2q05", "u2q51", "u2q06", "u2q07", "u2q08", "u2q09", "u2q40"],
   "S9GEPaQ1lFs@51": ["u2q09", "u2q11", "u2q10", "u2q12", "u2q15", "u2q16", "u2q20"],
   "UMwQjFzTQXw@12": ["u2q13", "u2q41", "u2q42", "u2q14"],
-  "ak5bbb-xHLI@600": ["u2q19"],
+  "ak5bbb-xHLI@600": ["u2q19", "u2q64", "u2q65", "u2q66"],
   "D3GMrOMR2dk@0": ["u2q21", "u2q54", "u2q23"],
   "pnoWCK82apU@764": ["u2q21", "u2q22", "u2q24"],
   "6lRcMh5Yphg@84": ["u2q25", "u2q30", "u2q43", "u2q44", "u2q59", "u2q45", "u2q27", "u2q28"],
   "K8fn6ZQtCvk@60": ["u2q25", "u2q57", "u2q43", "u2q44", "u2q59", "u2q45"],
-  "Fk2oejzgSVQ@17": ["u2q25", "u2q31"],
+  "Fk2oejzgSVQ@17": ["u2q25", "u2q31", "u2q67", "u2q68", "u2q69"],
   "23uTlbdCKbw@0": ["u2q05", "u2q40", "u2q37", "u2q46", "u2q47", "u2q51"],
-  "1wTucsUm64s@0": ["u2q38"],
-  "SSo_EIwHSd4@0": ["u2q39", "u2q48"],
+  "1wTucsUm64s@0": ["u2q38", "u2q70", "u2q71", "u2q72"],
+  "SSo_EIwHSd4@0": ["u2q39", "u2q48", "u2q73", "u2q74", "u2q75"],
   "DbCUbRBTa8I@0": ["u6q10", "u6q11", "u6q19"],
   "vvhEnr52UOU@0": ["u6q02", "u6q14", "u6q15", "u6q16", "u6q21"],
-  "E0Jd-sJcQnY@0": ["u6q11", "u6q15"],
+  "E0Jd-sJcQnY@0": ["u6q11", "u6q15", "u6q112", "u6q113"],
   "m_qTs_FQ_jU@62": ["u6q06", "u6q46", "u6q47"],
-  "2sJOEJxCbi0@0": ["u6q48", "u6q49"],
-  "5yp3Ti47ZZc@0": ["u6q31", "u6q32"],
+  "2sJOEJxCbi0@0": ["u6q48", "u6q49", "u6q114", "u6q115"],
+  "5yp3Ti47ZZc@0": ["u6q31", "u6q32", "u6q116", "u6q117"],
   "lrm0U8OL3eA@0": ["u6q31", "u6q32", "u6q50", "u6q51"],
-  "lSwRfjgUYqQ@0": ["u6q29"],
-  "GzFM2XzdpCo@0": ["u6q29", "u6q30"],
-  "WZaIfyvERcA@46": ["u6q39"],
+  "lSwRfjgUYqQ@0": ["u6q29", "u6q110", "u6q111"],
+  "GzFM2XzdpCo@0": ["u6q29", "u6q30", "u6q107", "u6q108", "u6q109"],
+  "WZaIfyvERcA@46": ["u6q39", "u6q100", "u6q101", "u6q102", "u6q103"],
   "l71GBlds0Rs@15": ["u6q39", "u6q40", "u6q45"],
-  "Oauw8LASY1s@0": ["u6q35", "u6q44"],
+  "Oauw8LASY1s@0": ["u6q35", "u6q44", "u6q104", "u6q105", "u6q106"],
   "lAvhH0XJLNE@0": ["u3q01", "u3q13", "u3q20", "u3q66"],
   "CekW6ipRrGA@0": ["u3q02", "u3q03", "u3q46", "u3q47"],
   "VjBDgcNno-Q@0": ["u3q11", "u3q12", "u3q13", "u3q14", "u3q15", "u3q16", "u3q65"],
-  "nyUHUtmxWg0@0": ["u3q48", "u3q49"],
+  "nyUHUtmxWg0@0": ["u3q48", "u3q49", "u3q73", "u3q76", "u3q77"],
   "UYJP-6mhF6E@119": ["u3q21", "u3q22", "u3q23", "u3q24", "u3q35", "u3q50", "u3q51", "u3q59"],
   "xMtP5ZB3wSk@0": ["u3q20", "u3q26", "u3q27", "u3q52", "u3q53"],
   "cIHiSR4j3g4@113": ["u3q32", "u3q33", "u3q34", "u3q36", "u3q37", "u3q38", "u3q39", "u3q40"],
   "r9kbjAN2788@28": ["u3q32", "u3q33", "u3q36"],
-  "cIHiSR4j3g4@1190": [],
-  "UICh3ScfNWI@0": ["u3q41"],
-  "UICh3ScfNWI@140": ["u3q41"],
-  "oRUIEmpzk0Y@24": ["u3q42", "u3q43"],
+  "cIHiSR4j3g4@1190": ["u3q68", "u3q69", "u3q70"],
+  "UICh3ScfNWI@0": ["u3q41", "u3q71", "u3q72"],
+  "UICh3ScfNWI@140": ["u3q41", "u3q74", "u3q75"],
+  "oRUIEmpzk0Y@24": ["u3q42", "u3q43", "u3q78"],
   "UMwQjFzTQXw@315": ["u3q42", "u3q43", "u3q54", "u3q55"],
-  "lMGWJZLTulY@0": ["u5q01", "u5q03"],
+  "lMGWJZLTulY@0": ["u5q01", "u5q03", "u5q108", "u5q109", "u5q110"],
   "x-rQ3RiI7I0@65": ["u5q04", "u5q06", "u5q07", "u5q08", "u5q09"],
   "5Q-Yv6_0Qcw@0": ["u5q06", "u5q07", "u5q08", "u5q09"],
   "X2cLpzFRMT4@83": ["u5q11", "u5q12", "u5q13", "u5q15", "u5q17", "u5q57", "u5q58"],
   "w_2l9bsN4cE@0": ["u5q01", "u5q03", "u5q19", "u5q21", "u5q23", "u5q24", "u5q25", "u5q70"],
-  "w_2l9bsN4cE@480": ["u5q05", "u5q71"],
+  "w_2l9bsN4cE@480": ["u5q05", "u5q71", "u5q111", "u5q112", "u5q113"],
   "7SjUycd63PY@0": ["u5q32", "u5q33", "u5q39", "u5q40", "u5q43", "u5q46"],
   "MNZa-S4E-To@0": ["u5q39", "u5q40", "u5q43", "u5q45"],
-  "6MW5P6Ci7lw@0": ["u5q48", "u5q49"],
-  "9wPCQNE0Xx4@0": ["u5q59", "u5q60"],
-  "xjc7WLBb-nI@0": ["u5q54", "u5q59"],
-  "MNZa-S4E-To@372": ["u5q55"],
-  "UEMAvXXNWsY@8": ["u5q56"],
+  "6MW5P6Ci7lw@0": ["u5q48", "u5q49", "u5q114", "u5q115", "u5q116"],
+  "9wPCQNE0Xx4@0": ["u5q59", "u5q60", "u5q117", "u5q118", "u5q119"],
+  "xjc7WLBb-nI@0": ["u5q54", "u5q59", "u5q120", "u5q121", "u5q122"],
+  "MNZa-S4E-To@372": ["u5q55", "u5q100", "u5q101", "u5q102", "u5q103"],
+  "UEMAvXXNWsY@8": ["u5q56", "u5q104", "u5q105", "u5q106", "u5q107"],
   "olbr3WZwrdU@0": ["u4q02", "u4q03", "u4q53", "u4q70"],
   "NfHR94JAO-s@55": ["u4q03", "u4q04", "u4q05", "u4q55", "u4q56"],
-  "zfzzz9KQOog@0": [],
-  "sdIpLuIR1ZY@438": ["u4q05", "u4q61"],
+  "zfzzz9KQOog@0": ["u4q128", "u4q129", "u4q130", "u4q131"],
+  "sdIpLuIR1ZY@438": ["u4q05", "u4q61", "u4q136", "u4q137"],
   "hbdT_Q9DM8w@31": ["u4q07", "u4q10", "u4q11", "u4q12", "u4q88", "u4q90", "u4q95"],
   "nFYilGQ-p-8@0": ["u4q13", "u4q15", "u4q16", "u4q18", "u4q88", "u4q89"],
   "RLCd5u0sjoU@0": ["u4q12", "u4q14", "u4q21", "u4q22", "u4q23", "u4q24", "u4q25", "u4q103"],
@@ -14968,8 +15517,8 @@ window.CNW_CLIPQ = window.CNW_CLIPQ || {};
   "xTH1ZA_qUvA@224": ["u4q44", "u7q53", "u7q54"],
   "0Q3SEa9qyAI@32": ["u4q45", "u4q48", "u4q49"],
   "iUQmn3nNjaI@80": ["u4q45", "u4q47", "u4q52"],
-  "2rV4tJkP-CQ@74": ["u4q50", "u4q51"],
-  "DKP54Ed9ovo@0": ["u4q53"],
+  "2rV4tJkP-CQ@74": ["u4q50", "u4q51", "u4q139", "u4q140", "u4q141"],
+  "DKP54Ed9ovo@0": ["u4q53", "u4q132", "u4q133", "u4q134"],
   "_end": []
 });
 </script>
@@ -16521,6 +17070,34 @@ window.QTOPIC.dmp = {
   "d9q90": ["9.3"]
 };
 window.QTOPIC.prog = {
+  "p8q01": ["8.1"],
+  "p8q02": ["8.1"],
+  "p8q03": ["8.1"],
+  "p8q04": ["8.1"],
+  "p8q05": ["8.1"],
+  "p8q06": ["8.1"],
+  "p8q07": ["8.1"],
+  "p8q08": ["8.1"],
+  "p8q09": ["8.1"],
+  "p8q10": ["8.2"],
+  "p8q11": ["8.2"],
+  "p8q12": ["8.2"],
+  "p8q13": ["8.2"],
+  "p8q14": ["8.2"],
+  "p8q15": ["8.2"],
+  "p8q16": ["8.2"],
+  "p8q17": ["8.2"],
+  "p8q18": ["8.2"],
+  "p8q19": ["8.2"],
+  "p8q20": ["8.3"],
+  "p8q21": ["8.3"],
+  "p8q22": ["8.3"],
+  "p8q23": ["8.3"],
+  "p8q24": ["8.3"],
+  "p8q25": ["8.3"],
+  "p8q26": ["8.3"],
+  "p8q27": ["8.3"],
+  "p8q28": ["8.3"],
   "p1q01": ["1.1"],
   "p1q02": ["1.1"],
   "p1q03": ["1.1"],
